@@ -1,62 +1,34 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { createClient } from '@/lib/supabase/client';
 
 export default function Contact() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('submitting');
+    setError('');
     try {
       const form = new FormData(e.currentTarget as HTMLFormElement);
-      const supabase = createClient();
-      const { data: enquiry, error: enquiryError } = await supabase
-        .from('enquiries')
-        .insert({
-          name: form.get('name') as string,
-          email: form.get('email') as string,
-          company: form.get('company') as string | null,
-          service: form.get('service') as string,
-          description: form.get('description') as string,
-          preferred_contact_method: form.get('contact_method') as string | null,
-        })
-        .select('id')
-        .single();
-
-      if (enquiryError) throw enquiryError;
-
-      const referrer = document.referrer || undefined;
-      const url = new URL(window.location.href);
-      await supabase.from('lead_attribution').insert({
-        enquiry_id: enquiry.id,
-        landing_page: url.pathname,
-        referrer_url: referrer,
-        utm_source: url.searchParams.get('utm_source') || undefined,
-        utm_medium: url.searchParams.get('utm_medium') || undefined,
-        utm_campaign: url.searchParams.get('utm_campaign') || undefined,
-        utm_content: url.searchParams.get('utm_content') || undefined,
-        utm_term: url.searchParams.get('utm_term') || undefined,
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.get('name'),
+          email: form.get('email'),
+          company: form.get('company'),
+          service: form.get('service'),
+          description: form.get('description'),
+          preferred_contact_method: form.get('contact_method'),
+        }),
       });
-
-      // Best-effort email notification — never blocks enquiry persistence.
-      try {
-        await fetch('/api/email/enquiry', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: form.get('email'),
-            name: form.get('name'),
-            service: form.get('service'),
-            description: form.get('description'),
-          }),
-        });
-      } catch {
-        // Email failure does not change enquiry status.
-      }
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || 'Submission failed');
       setStatus('success');
-    } catch {
+    } catch (err: any) {
       setStatus('error');
+      setError(err.message || 'Submission failed');
     }
   };
 
@@ -130,7 +102,7 @@ export default function Contact() {
                 {status === 'submitting' ? 'Submitting...' : 'Submit Project Enquiry'}
               </button>
               {status === 'error' && (
-                <p className="text-sm text-red-600">Something went wrong. Please try again or contact us directly.</p>
+                <p className="text-sm text-red-600">{error || 'Submission failed'}</p>
               )}
             </form>
           )}
