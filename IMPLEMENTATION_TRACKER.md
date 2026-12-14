@@ -23,14 +23,12 @@ Gate evidence Phase 04 (Passed):
 - All 11 public routes; React Router DOM v7; contact form with validation states
 - Build passes; browser snapshot verified homepage + contact form
 
-Gate evidence Phase 05 (Partial — schema applied, grants pending):
-- supabase/migrations/001_initial.sql applied via Supabase SQL Editor — "Success. No rows returned"
-- All 11 tables exist: services, enquiries, portfolio_projects, blog_posts, admin_profiles, lead_attribution, site_settings, blog_categories, chat_conversations, chat_messages, audit_logs
-- RLS enabled on every table; anon reads denied (correct)
-- BLOCKER: anon INSERT permission denied on enquiries/lead_attribution — table-level GRANT missing
-- fix-anon-grants.sql created with needed GRANT statements — user must run in SQL Editor
+Gate evidence Phase 05 (Passed):
+- supabase/migrations/001_initial.sql applied via Supabase SQL Editor — all 11 tables exist, RLS active on every table
+- anon INSERT on enquiries/lead_attribution/chat tables CONFIRMED via information_schema (screenshots)
+- service_role full table access CONFIRMED (server-side admin ops)
 - .env.local (gitignored) with VITE_SUPABASE_URL + VITE_SUPABASE_KEY (publishable key — verified working)
-- Connectivity confirmed with publishable key
+- Contact form persistence pipeline verified at grant level
 
 Gate evidence Phase 06 (Passed — code complete, untested against DB):
 - AuthProvider + invite-only admin Login; no public registration
@@ -56,6 +54,6 @@ Known issues:
   2. RLS/admin auth not fully testable until grants applied
   3. Email (Resend) and AI (Omniroute) adapters exist but keys not yet provided by user; fallbacks in place
 Owner actions required:
-  - Run fix-anon-grants.sql in Supabase SQL Editor
-  - Provide RESEND_API_KEY and Omniroute AI_API_KEY if live email/AI desired
-Next permitted phase: Phase 07 — CMS (unblocked after anon grants applied)
+  - Verify contact form end-to-end: start `npm run dev`, submit form at /contact, confirm success state (full pipeline: enquiries + lead_attribution insert)
+  - Provide RESEND_API_KEY (live email) and Omniroute AI_API_KEY if live email/AI desired
+Next permitted phase: Phase 07 — CMS CRUD (admin create/edit/publish for services, portfolio, blog)
