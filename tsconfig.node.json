@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "composite": true,
+    "strict": true,
+    "types": ["vite/client", "vite-env"]
+  },
+  "include": ["vite.config.ts", "vitest.setup.ts"]
+}
