@@ -175,8 +175,10 @@ end;
 $$ language plpgsql;
 
 do $$
+declare
+  t text;
 begin
-  for t in ('site_settings','services','blog_categories','blog_posts','portfolio_projects','enquiries','admin_profiles','chat_conversations') loop
+  for t in select unnest(array['site_settings','services','blog_categories','blog_posts','portfolio_projects','enquiries','admin_profiles','chat_conversations']) loop
     execute format('create trigger update_%I_updated_at before update on %I for each row execute function update_updated_at_column()', t, t);
   end loop;
 end $$;
@@ -220,6 +222,11 @@ create policy "No public read admin profiles" on admin_profiles for select to an
 
 -- Audit logs: no public access
 create policy "No public read audit logs" on audit_logs for select to anon using (false);
+
+-- Table-level privileges for anon/authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select on services, blog_posts, portfolio_projects, blog_categories, site_settings to anon;
+grant insert on enquiries, lead_attribution, chat_conversations, chat_messages to anon;
 
 -- Authenticated (non-admin): read published content only (covered by anon policies above)
 -- Authenticated users cannot write except via the controlled form/chat insert policies above.
