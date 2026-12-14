@@ -1,6 +1,6 @@
 # Implementation Tracker — Kallazhagar Technologies
 
-Current phase: Phase 07 — CMS & Portfolio Management (blocked on Supabase schema)
+Current phase: Phase 07 — CMS & Portfolio Management (blocked on anon table grants)
 Phase status: In progress
 
 Gate evidence Phase 00 (Passed):
@@ -23,17 +23,14 @@ Gate evidence Phase 04 (Passed):
 - All 11 public routes; React Router DOM v7; contact form with validation states
 - Build passes; browser snapshot verified homepage + contact form
 
-Gate evidence Phase 05 (Partial — BLOCKED on schema application):
-- supabase/migrations/001_initial.sql created (11 tables, RLS on every table, least-privilege policies)
-- .env.example updated (names + placeholders only)
-- src/lib/supabase/client.ts (browser-safe anon client)
-- .env.local created (gitignored) with VITE_SUPABASE_URL + VITE_SUPABASE_KEY (publishable key — NON-SECRET)
-- Supabase connectivity CONFIRMED with publishable key (network OK, session absent)
-- BLOCKER: tables do NOT exist; migration 001_initial.sql NOT applied
-  - CLI `supabase link --project-ref yzjseutfgatrcobzrlhl` → privilege error (account lacks access)
-  - Publishable key cannot run DDL
-  - Need: service_role key OR dashboard SQL editor access to apply migration
-- RLS NOT testable without schema applied
+Gate evidence Phase 05 (Partial — schema applied, grants pending):
+- supabase/migrations/001_initial.sql applied via Supabase SQL Editor — "Success. No rows returned"
+- All 11 tables exist: services, enquiries, portfolio_projects, blog_posts, admin_profiles, lead_attribution, site_settings, blog_categories, chat_conversations, chat_messages, audit_logs
+- RLS enabled on every table; anon reads denied (correct)
+- BLOCKER: anon INSERT permission denied on enquiries/lead_attribution — table-level GRANT missing
+- fix-anon-grants.sql created with needed GRANT statements — user must run in SQL Editor
+- .env.local (gitignored) with VITE_SUPABASE_URL + VITE_SUPABASE_KEY (publishable key — verified working)
+- Connectivity confirmed with publishable key
 
 Gate evidence Phase 06 (Passed — code complete, untested against DB):
 - AuthProvider + invite-only admin Login; no public registration
@@ -50,15 +47,15 @@ Gate evidence Phase 09 (Passed — code complete, untested against DB):
 - Omniroute AI adapter src/lib/ai/adapter.ts (server-side only; AI_BASE_URL / AI_API_KEY)
 - Floating AI Assistant chat widget with quick actions, greeting, fallback mode
 
-Files changed this session: .env.example, CLAUDE.md, package.json, package-lock.json, .gitignore, src/*, supabase/migrations/001_initial.sql
-Tests run: build (tsc + vite) PASSES; no unit/integration tests yet
+Files changed: .env.example, CLAUDE.md, package.json, package-lock.json, .gitignore, src/*, supabase/migrations/001_initial.sql, fix-anon-grants.sql
+Tests run: build (tsc + vite) PASSES; anon insert permission denied (grants pending)
 Browser checks: homepage + contact page snapshot verified
-Database/external actions: none (Supabase reachable but schema not applied)
+Database/external actions: migration applied via dashboard SQL Editor; grants NOT yet applied
 Known issues:
-  1. Supabase schema NOT applied — migration blocked (CLI privilege error; publishable key can't DDL). Contact form persist will fail at runtime until 001_initial.sql applied.
-  2. RLS/admin auth not testable without schema.
-  3. Email (Resend) and AI (Omniroute) adapters exist but keys not yet provided by user; fallbacks in place.
+  1. Run fix-anon-grants.sql in Supabase SQL Editor (project yzjseutfgatrcobzrlhl) to enable anon INSERT
+  2. RLS/admin auth not fully testable until grants applied
+  3. Email (Resend) and AI (Omniroute) adapters exist but keys not yet provided by user; fallbacks in place
 Owner actions required:
-  - Apply supabase/migrations/001_initial.sql via Supabase dashboard SQL editor (or provide service_role key for CLI)
+  - Run fix-anon-grants.sql in Supabase SQL Editor
   - Provide RESEND_API_KEY and Omniroute AI_API_KEY if live email/AI desired
-Next permitted phase: Phase 07 — CMS (blocked until schema applied)
+Next permitted phase: Phase 07 — CMS (unblocked after anon grants applied)
