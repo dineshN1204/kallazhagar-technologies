@@ -3,10 +3,10 @@
 This repository implements Kallazhagar Technologies and is governed by `MASTER_PROMPT.md` (product specification) and `CLAUDE_CODE_PHASE_WISE_IMPLEMENTATION_GUIDE.md` (Phase 00 → Phase 14 roadmap).
 
 ## Stack (greenfield, per Section 15 of MASTER_PROMPT.md)
-- TanStack Start + React + TypeScript
+- React 19 + TypeScript + React Router DOM v7
 - Tailwind CSS v4
 - Motion for React
-- Supabase: Auth, PostgreSQL, Storage
+- Supabase: Auth, PostgreSQL, Storage (client-side anon key; server-side service-role key only where required)
 - Zod validation
 - Vitest + Playwright
 

@@ -39,6 +39,21 @@ export default function Contact() {
         utm_term: url.searchParams.get('utm_term') || undefined,
       });
 
+      // Best-effort email notification — never blocks enquiry persistence.
+      try {
+        await fetch('/api/email/enquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: form.get('email'),
+            name: form.get('name'),
+            service: form.get('service'),
+            description: form.get('description'),
+          }),
+        });
+      } catch {
+        // Email failure does not change enquiry status.
+      }
       setStatus('success');
     } catch {
       setStatus('error');
