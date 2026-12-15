@@ -1,307 +1,314 @@
 import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import { ArrowRight, Play, BarChart3, Globe, Cpu, Cloud } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Nav } from '@/components/layout/nav';
 
-const heroSections = [
+const serviceCards = [
   {
-    id: 'intro',
-    title: 'Intro hook',
-    content: 'Kallazhagar Technologies transforms ambitious ideas into real business outcomes through exceptional digital engineering.',
+    title: 'Digital Transformation',
+    icon: Cpu,
+    desc: 'Modernize your business with cutting-edge technology.',
+    color: 'cyan',
   },
   {
-    id: 'chapter1',
-    title: 'Chapter 1 (problem)',
-    content: 'Most businesses struggle to establish a powerful digital presence, automate repetitive operations, and develop customized software solutions at scale.',
+    title: 'Intelligent Automation',
+    icon: BarChart3,
+    desc: 'Automate workflows and boost productivity.',
+    color: 'indigo',
   },
   {
-    id: 'chapter2',
-    title: 'Chapter 2 (journey)',
-    content: 'We guide you through discovery, strategy, design, development, launch, and continuous evolution — a proven six-stage process.',
+    title: 'Custom Software Engineering',
+    icon: Globe,
+    desc: 'Build scalable solutions tailored to your needs.',
+    color: 'blue',
   },
   {
-    id: 'chapter3',
-    title: 'Chapter 3 (solution)',
-    content: 'Our cinematic, motion-driven website showcases your vision with premium dual-color hero sections, micro-interactions, and animated storytelling that communicates technical capability instantly.',
+    title: 'Digital Growth',
+    icon: Cloud,
+    desc: 'Grow your business with data-driven strategies.',
+    color: 'emerald',
   },
-];
-
-const patterns = [
-  { name: 'Liquid Glass', description: 'Dynamic material, optical glass, and fluid morph transitions' },
-  { name: 'Brutalism', description: 'Raw, unpolished, stark high contrast with visible borders' },
-  { name: 'Neo-Brutalism', description: 'Bold colors, thick strokes, rounded corners, friendly aesthetic' },
 ];
 
 export default function Home() {
-  // Scroll-triggered story reveal
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry, index) => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setTimeout(() => {
-              console.log('Story chapter visible:', heroSections[index].content);
-            }, index * 200);
+            entry.target.classList.add('visible');
           }
         });
       },
-      {
-        threshold: 0.3,
-        rootMargin: '0px 0px -200px 0px',
-      }
+      { threshold: 0.15, rootMargin: '0px 0px -100px 0px' },
     );
-
-    document.querySelectorAll('.story-chapter').forEach((el) => observer.observe(el));
+    root.querySelectorAll('.reveal').forEach((el) => observer.observe(el as Element));
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-navy via-indigo to-cyan-50">
-      {/* Hero Section with Scroll-Triggered Storytelling */}
-      <header className="relative overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0" style={{
-          background: 'linear-gradient(135deg, #071426 0%, #1a1a3a 50%, #625BFF 100%)',
-        }}/>
-        {/* Floating geometric patterns */}
-        <div className="absolute inset-0 opacity-5">
-          <svg className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl" viewBox="0 0 100 100">
-            <circle cx="50" cy="60" r="40" fill="none" stroke="currentColor" strokeWidth="80"/>
-            <circle cx="70" cy="30" r="30" fill="none" stroke="currentColor" strokeWidth="40"/>
-          </svg>
-        </div>
+    <div className="min-h-screen bg-[#071426] text-white selection:bg-indigo-500/30" ref={containerRef}>
+      <Nav />
 
-        <div className="relative z-10 min-h-[600px] flex items-center justify-center px-6 py-12 md:py-20">
-          <div className="max-w-6xl mx-auto text-center">
-            {/* Staggered headline entrance */}
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-bold tracking-tight mb-6 text-white reveal-on-scroll story-chapter" id="chapter-0">
-              Technology That Moves Your Business Forward.
-            </h1>
+      {/* Hero */}
+      <header className="relative overflow-hidden pt-20 pb-32 lg:pt-32 lg:pb-40">
+        {/* Background glow */}
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(98,91,255,0.18),transparent_60%)]"/>
+        <div className="absolute inset-0 -z-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSJyZ2JhKDk4LDk4LDI1NSwwLjAyKSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0icmdiYSg5OCw5OCwyNTUsMCkiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+')] opacity-30 pointer-events-none"/>
+        <div className="absolute inset-0 -z-10 opacity-40 animate-[float_6s_ease-in-out_infinite] bg-[radial-gradient(circle_at_10%_20%,rgba(53,215,232,0.15),transparent_40%)]"/>
+        <div className="absolute inset-0 -z-10 opacity-30 animate-[float_8s_ease-in-out_infinite_reverse] bg-[radial-gradient(circle_at_90%_80%,rgba(98,91,255,0.1),transparent_40%)]"/>
 
-            <p className="text-lg md:text-xl text-slate-300 mb-8 max-w-xl mx-auto reveal-on-scroll story-chapter" id="chapter-1">
-              We design and build powerful digital experiences, intelligent applications and automated business solutions that turn ambitious ideas into real business outcomes.
-            </p>
+        {/* Floating cubes */}
+        <div className="absolute top-1/4 left-10 w-4 h-4 bg-cyan-400/60 rounded animate-[float_4s_ease-in-out_infinite]"/>
+        <div className="absolute top-1/3 right-12 w-5 h-5 bg-indigo-400/50 rounded animate-[float_5s_ease-in-out_infinite_reverse] delay-1000"/>
+        <div className="absolute bottom-1/3 left-20 w-3 h-3 bg-cyan-400/40 rounded animate-[float_3s_ease-in-out_infinite] delay-1000"/>
+        <div className="absolute bottom-1/4 right-24 w-6 h-6 bg-indigo-400/40 rounded animate-[float_6s_ease-in-out_infinite_reverse] delay-1000"/>
 
-            <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center reveal-on-scroll story-chapter" id="chapter-2">
-              <Link to="/contact" className="btn-primary">
-                Let's Build Something Great
-              </Link>
-              <Link to="/portfolio" className="btn-secondary">
-                Explore Our Work
-              </Link>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+            {/* Left: copy */}
+            <div className="lg:col-span-6">
+              <div className="flex items-center gap-2 mb-6 reveal">
+                <span className="text-indigo-400 text-xs font-semibold tracking-wider uppercase">Digital Engineering</span>
+                <span className="w-px h-3 bg-indigo-500/50"/>
+                <span className="text-cyan-400 text-xs font-semibold tracking-wider uppercase">Business Automation</span>
+              </div>
+              <div className="w-20 h-0.5 bg-indigo-500/50 mx-0 mb-10 reveal delay-100"/>
+
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight leading-tight mb-6 reveal delay-200">
+                Technology That Moves Your Business
+                <br/>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-400 to-indigo-600">Forward.</span>
+              </h1>
+
+              <p className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-lg mb-10 reveal delay-300">
+                We design and build powerful digital experiences, intelligent applications and automated business
+                solutions that turn ambitious ideas into real business outcomes.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4 reveal delay-400">
+                <Link to="/contact" className="btn-primary flex items-center gap-2">
+                  Let's Build Something Great <ArrowRight className="w-4 h-4 ml-1"/>
+                </Link>
+                <Link to="/portfolio" className="btn-secondary flex items-center gap-2">
+                  <Play className="w-4 h-4"/> Explore Our Work
+                </Link>
+              </div>
+
+              <div className="mt-12 flex items-center gap-3 reveal delay-500">
+                <span className="w-px h-5 bg-indigo-500/50"/>
+                <span className="text-indigo-400 font-semibold tracking-wider text-xs uppercase">Build Smarter.</span>
+                <span className="text-white font-semibold tracking-wider text-xs">Work Faster.</span>
+                <span className="text-cyan-400 font-semibold tracking-wider text-xs">Grow Further.</span>
+              </div>
             </div>
 
-            {/* Animated CTA pulse */}
-            <div className="mt-8 reveal-on-scroll story-chapter" id="chapter-3">
-              <span className="text-indigo-400 font-semibold tracking-wider uppercase text-xs mb-3 block">Premium Digital Engineering</span>
-              <span className="font-medium text-lg">Build Smarter. Work Faster. Grow Faster.</span>
+            {/* Right: tech illustration */}
+            <div className="lg:col-span-6 flex justify-center reveal delay-300">
+              <div className="relative w-full max-w-[460px] aspect-[1.05]">
+                {/* Central monitor */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="relative w-full h-full max-w-[380px] max-h-[260px]">
+                    <div className="absolute inset-0 bg-gradient-to-b from-indigo-900/80 via-navy to-black/90 rounded-3xl border border-indigo-500/30 shadow-[0_0_60px_rgba(98,91,255,0.35)] overflow-hidden">
+                      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIDEgPSIwJSIgeDI9IjEwMCUiIHI9IjAuNCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSJyZ2JhKDk4LDk4LDI1NSwwLjE1KSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0icmdiYSg5OCw5OCwyNTUsMCkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+')] opacity-40 animate-[float_7s_ease-in-out_infinite]"/>
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-[-100%] animate-[spotlight_3s_ease-in-out_infinite]"/>
+                      <div className="absolute inset-6 flex flex-col items-center justify-center text-center p-6">
+                        <svg className="w-24 h-24 mb-4 text-cyan-400 drop-shadow-[0_0_20px_rgba(53,215,232,0.6)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                          <path d="M2 17l10 5 10-5"/>
+                          <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                        <div className="text-2xl font-display font-bold tracking-tight">K</div>
+                        <p className="text-xs text-indigo-300/70 mt-2 tracking-widest uppercase">Kallazhagar</p>
+                      </div>
+                    </div>
+                    {/* Monitor base/stand */}
+                    <div className="absolute bottom-[-8px] left-1/2 -translate-x-1/2 w-32 h-3 bg-gradient-to-r from-indigo-500/40 via-indigo-500 to-indigo-500/40 rounded-full blur-md shadow-[0_0_30px_rgba(98,91,255,0.5)]"/>
+                    <div className="absolute bottom-[-14px] left-1/2 -translate-x-1/2 w-4 h-1 bg-indigo-500/60 rounded-full"/>
+                  </div>
+                </div>
+
+                {/* Top-left analytics screen */}
+                <div className="absolute -top-10 left-1/4 w-48 h-32 bg-indigo-900/60 backdrop-blur-sm border border-indigo-500/20 rounded-2xl shadow-[0_0_40px_rgba(98,91,255,0.25)] rotate-[-8deg] p-3">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="w-3 h-3 bg-indigo-400/60 rounded-full"/>
+                    <span className="text-[10px] text-indigo-300/70 font-mono">Business Analytics</span>
+                  </div>
+                  <div className="h-20 w-full flex items-end gap-1 px-1 pb-2">
+                    {[20, 55, 35, 75, 50, 90, 65, 100].map((v, i) => (
+                      <div key={i} className="w-full bg-indigo-500/40 rounded-sm" style={{ height: `${v}%` }} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right solutions panel */}
+                <div className="absolute top-1/4 right-[-10px] w-40 h-44 bg-indigo-900/70 backdrop-blur-md border border-indigo-500/30 rounded-2xl shadow-[0_0_50px_rgba(98,91,255,0.3)] p-4 transform rotate-2">
+                  <div className="space-y-3">
+                    {[
+                      { label: 'Web Solutions', icon: Globe },
+                      { label: 'Automation', icon: BarChart3 },
+                      { label: 'AI Integration', icon: Cpu },
+                      { label: 'Cloud Solutions', icon: Cloud },
+                    ].map(({ label, icon: Icon }) => (
+                      <div key={label} className="flex items-center gap-3">
+                        <div className="w-6 h-6 rounded bg-indigo-500/20 flex items-center justify-center text-indigo-300">
+                          <Icon className="w-3 h-3"/>
+                        </div>
+                        <span className="text-xs text-indigo-100/90 font-medium">{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Bottom-right metrics screen */}
+                <div className="absolute bottom-10 right-1/4 w-36 h-24 bg-indigo-900/60 backdrop-blur-sm border border-indigo-500/20 rounded-2xl shadow-[0_0_35px_rgba(98,91,255,0.25)] rotate-3 p-3">
+                  <div className="h-12 w-full flex items-end gap-1 px-1 pb-1">
+                    {[30, 70, 45, 85, 60].map((v, i) => (
+                      <div key={i} className="w-full bg-cyan-500/50 rounded-sm" style={{ height: `${v}%` }} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Connection lines */}
+                <div className="absolute inset-0 -z-10 pointer-events-none">
+                  <svg className="absolute inset-0 w-full h-full" style={{ overflow: 'visible' }}>
+                    <defs>
+                      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                        <feMerge>
+                          <feMergeNode in="coloredBlur"/>
+                          <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                      </filter>
+                    </defs>
+                    <path d="M 210 130 Q 260 130, 260 180" stroke="rgba(98,91,255,0.35)" strokeWidth="1.5" fill="none"/>
+                    <path d="M 300 200 Q 340 200, 340 250" stroke="rgba(53,215,232,0.35)" strokeWidth="1.5" fill="none"/>
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Floating particles */}
-        <div className="absolute bottom-0 right-0 w-64 h-64 -mr-10 opacity-5">
-          <svg viewBox="0 0 100 100" className="text-indigo-400">
-            <path d="M20 40 Q 40 10, 60 40 T 80 100" fill="none" stroke="currentColor" strokeWidth="10"/>
-          </svg>
+        {/* Scroll indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10 reveal delay-700">
+          <div className="w-5 h-8 rounded-full border border-indigo-500/40 flex items-center justify-center">
+            <div className="w-1 h-2 bg-indigo-400 rounded-full animate-[bounce_1.5s_infinite]"/>
+          </div>
+          <span className="text-[10px] text-indigo-400/60 font-semibold uppercase tracking-widest">Scroll</span>
         </div>
       </header>
 
-      {/* Patterns Section */}
-      <section className="py-24 sm:py-32 lg:py-40 bg-white">
-        <div className="section-container">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-display font-bold text-navy mb-4">Real Patterns. Practical Solutions. Digital Impact.</h2>
-            <p className="text-slate-600 text-lg">Three proven design approaches that power our cinematic tech websites.</p>
+      {/* What We Do */}
+      <section className="py-24 lg:py-32 relative overflow-hidden">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(98,91,255,0.08),transparent_40%)]"/>
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <span className="w-16 h-0.5 bg-indigo-500/50"/>
+              <span className="text-indigo-400 text-xs font-semibold tracking-wider uppercase">What We Do</span>
+              <span className="w-16 h-0.5 bg-indigo-500/50"/>
+            </div>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight mb-6">
+              Not Just Technology. A Better Way to{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">Grow.</span>
+            </h2>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {patterns.map((pattern) => (
-              <div
-                key={pattern.name}
-                className="group rounded-2xl bg-white border border-border transition-all duration-500 ease-out-expo hover:shadow-elevation-4 hover:-translate-y-1 cursor-pointer"
-              >
-                <div className="p-6 group-hover:bg-accent/5 transition-colors">
-                  <div className="h-12 w-12 rounded-xl flex items-center justify-center mb-4 group-hover:bg-accent/10 transition-colors">
-                    <svg
-                      className="w-6 h-6 text-indigo-600 group-hover:text-indigo-400"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 2L2 7l10 5 10-5L2 7z"/>
-                    </svg>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {serviceCards.map((card) => {
+              const Icon = card.icon;
+              const colorClass = card.color === 'cyan' ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20' :
+                card.color === 'indigo' ? 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20' :
+                card.color === 'blue' ? 'text-blue-400 bg-blue-500/10 border-blue-500/20' :
+                'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+              return (
+                <div
+                  key={card.title}
+                  className={`group rounded-2xl border p-8 transition-all duration-500 ease-out hover:border-indigo-500/40 hover:-translate-y-1 hover:shadow-[0_0_40px_rgba(98,91,255,0.15)] ${colorClass} bg-white/5`}
+                >
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                    <Icon className="w-6 h-6"/>
                   </div>
-                  <h3 className="font-medium text-navy mb-2">{pattern.name}</h3>
-                  <p className="text-sm text-muted-foreground">{pattern.description}</p>
+                  <h3 className="font-semibold text-xl mb-3 tracking-tight">{card.title}</h3>
+                  <p className="text-slate-300 text-sm leading-relaxed">{card.desc}</p>
+                  <div className="mt-6 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <span className="text-xs font-semibold text-indigo-400">View details</span>
+                    <ArrowRight className="w-3 h-3 text-indigo-400"/>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Why Choose Us */}
-      <section className="py-24 md:py-32 lg:py-40 bg-gradient-to-b from-navy via-indigo to-cyan-50">
-        <div className="section-container">
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-            <div className="group rounded-2xl bg-navy/20 border border-navy/30 p-6 hover:shadow-elevation-4 transition-all duration-500 ease-out-expo">
-              <div className="h-12 w-12 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-4">
-                <svg className="w-6 h-6 text-indigo-400" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2L2 7l10 5 10-5L2 7z"/>
-                </svg>
-              </div>
-              <h3 className="font-semibold text-navy mb-2">Premium Digital Engineering</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                We engineer exceptional digital experiences with precision and artistry, transforming how businesses operate and grow through technology.
-              </p>
-            </div>
-
-            <div className="group rounded-2xl bg-navy/20 border border-navy/30 p-6 hover:shadow-elevation-4 transition-all duration-500 ease-out-expo">
-              <div className="h-12 w-12 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-4">
-                <svg className="w-6 h-6 text-indigo-400" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2L2 7l10 5 10-5L2 7z"/>
-                </svg>
-              </div>
-              <h3 className="font-semibold text-navy mb-2">Cinematic Storytelling</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Every section animates into view as you scroll, creating a narrative journey that keeps visitors engaged from first contact to final CTA.
-              </p>
-            </div>
-
-            <div className="group rounded-2xl bg-navy/20 border border-navy/30 p-6 hover:shadow-elevation-4 transition-all duration-500 ease-out-expo">
-              <div className="h-12 w-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4">
-                <svg className="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2L2 7l10 5 10-5L2 7z"/>
-                </svg>
-              </div>
-              <h3 className="font-semibold text-navy mb-2">Cinematic Motion</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Scroll-triggered reveals, micro-interactions, and animated storytelling that communicates technical capability instantly without overwhelming the viewer.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials / Social Proof */}
-      <section className="py-24 sm:py-32 lg:py-40 bg-gradient-to-b from-navy to-indigo-500/10">
-        <div className="section-container">
+      {/* Our Services header (teaser) */}
+      <section className="py-20 lg:py-32 relative overflow-hidden">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(53,215,232,0.06),transparent_40%)]"/>
+        <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-display font-bold text-navy mb-4">Trusted by Discerning Businesses</h2>
-            <p className="text-slate-300 text-lg mb-8">Enterprises worldwide trust Kallazhagar Technologies to deliver cinematic digital experiences.</p>
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <span className="w-16 h-0.5 bg-cyan-500/50"/>
+              <span className="text-cyan-400 text-xs font-semibold tracking-wider uppercase">Our Services</span>
+              <span className="w-16 h-0.5 bg-cyan-500/50"/>
+            </div>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight mb-6">
+              Technology Solutions Designed Around Your{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">Business.</span>
+            </h2>
           </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <article className="group rounded-xl bg-white p-6 shadow-sm transition-all duration-300 ease-out-expo hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-indigo-400" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L2 7l10 5 10-5L2 7z"/>
-                  </svg>
-                </div>
-                <div>
-                  <p className="font-medium text-navy mb-1">Acme Manufacturing</p>
-                  <p className="text-sm text-muted-foreground">"Kallazhagar transformed our digital presence with precision and artistry. The cinematic approach made our technology accessible."</p>
-                </div>
-              </div>
-            </article>
-
-            <article className="group rounded-xl bg-white p-6 shadow-sm transition-all duration-300 ease-out-expo hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L2 7l10 5 10-5L2 7z"/>
-                  </svg>
-                </div>
-                <div>
-                  <p className="font-medium text-navy mb-1">Global Logistics Corp</p>
-                  <p className="text-sm text-muted-foreground">"The scroll-triggered storytelling kept us engaged throughout. Our team now understands our full value proposition."</p>
-                </div>
-              </div>
-            </article>
-
-            <article className="group rounded-xl bg-white p-6 shadow-sm transition-all duration-300 ease-out-expo hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-indigo-400" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L2 7l10 5 10-5L2 7z"/>
-                  </svg>
-                </div>
-                <div>
-                  <p className="font-medium text-navy mb-1">DataMinds Inc.</p>
-                  <p className="text-sm text-muted-foreground">"The motion design communicates our technical capabilities without overwhelming. Professional, elegant, exactly what we needed."</p>
-                </div>
-              </div>
-            </article>
+          <div className="flex justify-center">
+            <Link to="/services" className="btn-secondary px-10 py-3">Explore All Services</Link>
           </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 md:py-32 lg:py-40 bg-gradient-to-b from-indigo-600 to-navy/90 text-white">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight mb-4">
-            Ready to Transform Your Digital Presence?
-          </h2>
-          <p className="text-slate-200 text-lg mb-8 max-w-xl mx-auto leading-relaxed">
-            Let's build something that moves your business forward. Share your vision and we'll craft a cinematic digital experience tailored to your goals.
-          </p>
-
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link to="/contact" className="btn-primary">
-              Let's Build Something Great
-            </Link>
-            <Link to="/portfolio" className="btn-secondary">
-              Explore Our Work
-            </Link>
-          </div>
-
-          <p className="text-slate-300 text-sm mt-6">
-            Privacy guaranteed. No spam. We'll only use your information to follow up on your project enquiry.
-          </p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-navy py-16 border-t border-indigo-500/30">
-        <div className="section-container">
-          <div className="grid md:grid-cols-4 gap-8">
+      <footer className="border-t border-indigo-500/20 bg-navy/80 pt-20 pb-12 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid md:grid-cols-4 gap-12 mb-16">
             <div>
-              <div className="font-display font-bold text-xl text-white mb-4">Kallazhagar Technologies</div>
-              <p className="text-sm text-slate-300">Technology that moves your business forward.</p>
+              <div className="font-display font-bold text-xl text-white mb-3 tracking-tight">
+                K<span className="text-cyan-400">k</span>allazhagar Technologies
+              </div>
+              <p className="text-sm text-slate-400 leading-relaxed">Technology that moves your business forward.</p>
             </div>
-
             <div>
-              <h4 className="font-semibold text-white mb-4">Quick Links</h4>
-              <ul className="text-sm text-slate-300 space-y-2">
-                <li><Link to="/" className="hover:text-indigo-300 transition">Home</Link></li>
-                <li><Link to="/about" className="hover:text-indigo-300 transition">About</Link></li>
-                <li><Link to="/services" className="hover:text-indigo-300 transition">Services</Link></li>
-                <li><Link to="/portfolio" className="hover:text-indigo-300 transition">Portfolio</Link></li>
-                <li><Link to="/blog" className="hover:text-indigo-300 transition">Blog</Link></li>
-                <li><Link to="/contact" className="hover:text-indigo-300 transition">Contact</Link></li>
+              <h4 className="font-semibold text-white mb-6">Quick Links</h4>
+              <ul className="text-sm text-slate-400 space-y-3">
+                <li><Link to="/" className="hover:text-cyan-400 transition">Home</Link></li>
+                <li><Link to="/about" className="hover:text-cyan-400 transition">About</Link></li>
+                <li><Link to="/services" className="hover:text-cyan-400 transition">Services</Link></li>
+                <li><Link to="/portfolio" className="hover:text-cyan-400 transition">Portfolio</Link></li>
+                <li><Link to="/blog" className="hover:text-cyan-400 transition">Blog</Link></li>
+                <li><Link to="/contact" className="hover:text-cyan-400 transition">Contact</Link></li>
               </ul>
             </div>
-
             <div>
-              <h4 className="font-semibold text-white mb-4">Services</h4>
-              <ul className="text-sm text-slate-300 space-y-2">
-                <li><Link to="/services" className="hover:text-indigo-300 transition">Website Development</Link></li>
-                <li><Link to="/services" className="hover:text-indigo-300 transition">Custom Software</Link></li>
-                <li><Link to="/services" className="hover:text-indigo-300 transition">AI Automation</Link></li>
-                <li><Link to="/services" className="hover:text-indigo-300 transition">UI/UX Design</Link></li>
-                <li><Link to="/services" className="hover:text-indigo-300 transition">E-commerce</Link></li>
-                <li><Link to="/services" className="hover:text-indigo-300 transition">SEO</Link></li>
+              <h4 className="font-semibold text-white mb-6">Services</h4>
+              <ul className="text-sm text-slate-400 space-y-3">
+                <li><Link to="/services" className="hover:text-cyan-400 transition">Website Development</Link></li>
+                <li><Link to="/services" className="hover:text-cyan-400 transition">Custom Software</Link></li>
+                <li><Link to="/services" className="hover:text-cyan-400 transition">AI Automation</Link></li>
+                <li><Link to="/services" className="hover:text-cyan-400 transition">UI/UX Design</Link></li>
+                <li><Link to="/services" className="hover:text-cyan-400 transition">E-commerce</Link></li>
+                <li><Link to="/services" className="hover:text-cyan-400 transition">SEO</Link></li>
               </ul>
             </div>
-
             <div>
-              <h4 className="font-semibold text-white mb-4">Contact</h4>
-              <p className="text-sm text-slate-300 mb-2">Configurable email, telephone, and WhatsApp.</p>
-              <p className="text-xs text-slate-400">LinkedIn · Instagram · Facebook</p>
+              <h4 className="font-semibold text-white mb-6">Contact</h4>
+              <p className="text-sm text-slate-400 mb-2">Configurable email, telephone, and WhatsApp.</p>
+              <p className="text-xs text-slate-500">LinkedIn · Instagram · Facebook</p>
             </div>
           </div>
-
-          <div className="border-t border-indigo-500/30 pt-8 mt-8">
-            <p className="text-xs text-slate-400 text-center">
+          <div className="border-t border-indigo-500/20 pt-8">
+            <p className="text-xs text-slate-500 text-center">
               Privacy Policy · Terms and Conditions · Sitemap · © 2026 Kallazhagar Technologies.
             </p>
           </div>

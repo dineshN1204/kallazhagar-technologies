@@ -18,6 +18,9 @@ import Enquiries from './pages/admin/Enquiries';
 import AdminServices from './pages/admin/Services';
 import AdminPortfolio from './pages/admin/Portfolio';
 import AdminBlog from './pages/admin/Blog';
+import ServiceEdit from './pages/admin/ServiceEdit';
+import PortfolioEdit from './pages/admin/PortfolioEdit';
+import BlogEdit from './pages/admin/BlogEdit';
 import ChatWidget from './components/chat/ChatWidget';
 
 function AdminLayout() {
@@ -54,14 +57,14 @@ export default function App() {
         <Route index element={<Overview />} />
         <Route path="enquiries" element={<Enquiries />} />
         <Route path="services" element={<AdminServices />} />
-        <Route path="services/new" element={<Navigate to="/admin/services" replace />} />
-        <Route path="services/:id" element={<Navigate to="/admin/services" replace />} />
+        <Route path="services/new" element={<ServiceEdit />} />
+        <Route path="services/:id" element={<ServiceEdit />} />
         <Route path="portfolio" element={<AdminPortfolio />} />
-        <Route path="portfolio/new" element={<Navigate to="/admin/portfolio" replace />} />
-        <Route path="portfolio/:id" element={<Navigate to="/admin/portfolio" replace />} />
+        <Route path="portfolio/new" element={<PortfolioEdit />} />
+        <Route path="portfolio/:id" element={<PortfolioEdit />} />
         <Route path="blog" element={<AdminBlog />} />
-        <Route path="blog/new" element={<Navigate to="/admin/blog" replace />} />
-        <Route path="blog/:id" element={<Navigate to="/admin/blog" replace />} />
+        <Route path="blog/new" element={<BlogEdit />} />
+        <Route path="blog/:id" element={<BlogEdit />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
