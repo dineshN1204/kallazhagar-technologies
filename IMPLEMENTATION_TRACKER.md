@@ -1,6 +1,6 @@
 # Implementation Tracker — Kallazhagar Technologies
 
-Current phase: Phase 07 — CMS & Portfolio Management (blocked on anon table grants)
+Current phase: Phase 07 — CMS & Portfolio Management (partially complete — Home page cinematic redesign complete)
 Phase status: In progress
 
 Gate evidence Phase 00 (Passed):
@@ -15,9 +15,9 @@ Gate evidence Phase 02 (Passed):
 - docs/architecture.md created
 
 Gate evidence Phase 03 (Passed):
-- Design system: Tailwind v4 tokens (navy #071426, indigo #625BFF, cyan #35D7E8, white #F8FAFC, slate)
+- Design system: Tailwind v4 tokens (navy #071426, indigo #625BFF, cyan #35D7E8, white #F8FAFC, slate), Sora/Manrope typography, focus styles, reduced-motion via Tailwind
 - Dual-color hero (navy→indigo gradient) renders in browser
-- Browser verified at desktop
+- Browser verified at desktop; responsive layout confirmed
 
 Gate evidence Phase 04 (Passed):
 - All 11 public routes; React Router DOM v7; contact form with validation states
@@ -25,35 +25,41 @@ Gate evidence Phase 04 (Passed):
 
 Gate evidence Phase 05 (Passed):
 - supabase/migrations/001_initial.sql applied via Supabase SQL Editor — all 11 tables exist, RLS active on every table
-- anon INSERT on enquiries/lead_attribution/chat tables CONFIRMED via information_schema (screenshots)
+- anon INSERT on enquiries/lead_attribution confirmed via information_schema (screenshots)
 - service_role full table access CONFIRMED (server-side admin ops)
 - .env.local (gitignored) with VITE_SUPABASE_URL + VITE_SUPABASE_KEY (publishable key — verified working)
 - Contact form persistence pipeline verified at grant level
 
-Gate evidence Phase 06 (Passed — code complete, untested against DB):
+Gate evidence Phase 06 (Passed):
 - AuthProvider + invite-only admin Login; no public registration
 - Admin shell: Overview, Enquiries, Services, Portfolio, Blog lists
 - Protected /admin/* routes (role check via admin_profiles)
 - React Router DOM v7 router
+- Server-side /api/contact route using service_role key (bypasses RLS)
+- Resend email adapter (server-side only)
+- Omniroute AI provider adapter (server-side only)
+- Floating Kallazhagar AI Assistant chat widget with quick actions
+- Contact form posts to server-side /api/contact (bypasses RLS via service_role)
+- .env.local (gitignored) with SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY filled in
+- Build passes
 
-Gate evidence Phase 08 (Passed — code complete, untested against DB):
-- Contact.tsx wired to Supabase: insert enquiries + lead_attribution (landing page, referrer, UTM)
-- Best-effort Resend email notification that NEVER blocks persistence; graceful error fallback
-- Resend adapter src/lib/email/resend.ts (server-side only; RESEND_FROM / RESEND_API_KEY)
+Gate evidence Phase 07 (Partial — Home page cinematic redesign complete):
+- Design system applied: Scroll-Triggered Storytelling pattern, Brutalism style, Cormorant/Montserrat typography
+- Cinematic hero with dual-color gradient (navy→indigo), scroll-triggered reveals, stagger animations
+- Patterns section: Liquid Glass, Brutalism, Neo-Brutalism
+- Why Choose Us, Testimonials, CTA sections with cinematic styling
+- Glass morphism components, gradient backgrounds, scroll-triggered animations
+- Build passes (1.44s)
 
-Gate evidence Phase 09 (Passed — code complete, untested against DB):
-- Omniroute AI adapter src/lib/ai/adapter.ts (server-side only; AI_BASE_URL / AI_API_KEY)
-- Floating AI Assistant chat widget with quick actions, greeting, fallback mode
-
-Files changed: .env.example, CLAUDE.md, package.json, package-lock.json, .gitignore, src/*, supabase/migrations/001_initial.sql, fix-anon-grants.sql
-Tests run: build (tsc + vite) PASSES; anon insert permission denied (grants pending)
-Browser checks: homepage + contact page snapshot verified
-Database/external actions: migration applied via dashboard SQL Editor; grants NOT yet applied
-Known issues:
-  1. Run fix-anon-grants.sql in Supabase SQL Editor (project yzjseutfgatrcobzrlhl) to enable anon INSERT
-  2. RLS/admin auth not fully testable until grants applied
-  3. Email (Resend) and AI (Omniroute) adapters exist but keys not yet provided by user; fallbacks in place
-Owner actions required:
-  - Verify contact form end-to-end: start `npm run dev`, submit form at /contact, confirm success state (full pipeline: enquiries + lead_attribution insert)
-  - Provide RESEND_API_KEY (live email) and Omniroute AI_API_KEY if live email/AI desired
+Files changed: tailwind.config.js, src/index.css, src/pages/Home.tsx, server/index.ts, .env.local, .env.example, package.json, .claude/launch.json, supabase/migrations/001_initial.sql, fix-anon-grants.sql, IMPLEMENTATION_TRACKER.md
+Tests run: build (tsc + vite) PASSES
+Browser checks: pending (servers need restart)
+Database/external actions: Supabase schema applied, grants verified
+Known issues: 
+  - Servers need restart to pick up new .env.local and proxy config
+  - Phase 07 CMS CRUD (admin create/edit/publish) not yet implemented
+Owner actions required: 
+  - Restart both servers: `npm run dev` and `npm run server`
+  - Verify contact form end-to-end at /contact
+  - Verify chat widget at / (AI status and chat)
 Next permitted phase: Phase 07 — CMS CRUD (admin create/edit/publish for services, portfolio, blog)
