@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const sb = createClient();
       const { data } = await sb.from('admin_profiles').select('role').eq('id', uid).single();
-      setRole(data?.role ?? null);
+      setRole((data as { role?: string } | null)?.role ?? null);
     } catch {
       setRole(null);
     }

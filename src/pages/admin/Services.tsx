@@ -25,7 +25,7 @@ export default function Services() {
 
   const toggle = async (id: string, published: boolean) => {
     const sb = createClient();
-    await sb.from('services').update({ published }).eq('id', id);
+    await (sb.from('services') as any).update({ published }).eq('id', id);
   };
 
   return (

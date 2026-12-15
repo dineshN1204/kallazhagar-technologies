@@ -17,6 +17,7 @@
     "@supabase/ssr": "^0.4.0",
     "@supabase/supabase-js": "^2.47.0",
     "clsx": "^2.1.0",
+    "dotenv": "^18.0.10",
     "lucide-react": "^0.468.0",
     "motion": "^11.13.0",
     "react": "^19.0.0",
