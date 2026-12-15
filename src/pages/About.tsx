@@ -1,8 +1,20 @@
 import { Link } from 'react-router-dom';
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
 
 export default function About() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title="About Kallazhagar Technologies"
+        description="Kallazhagar Technologies is a digital engineering company that transforms business ideas into powerful digital products and intelligent business solutions."
+        path="/about"
+        type="website"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'About', url: canonicalUrl('/about') },
+        ]}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>

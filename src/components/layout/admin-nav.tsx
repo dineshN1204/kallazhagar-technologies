@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 
 export function AdminNav() {
-  const { signOut, user } = useAuth();
+  const { signOut, user, isAdmin } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -18,6 +18,9 @@ export function AdminNav() {
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
           <Link to="/admin" className="text-indigo-200 hover:text-white">Overview</Link>
+          {isAdmin() && (
+            <Link to="/admin/invite" className="text-indigo-200 hover:text-white">Invite Admin</Link>
+          )}
           <Link to="/admin/enquiries" className="text-indigo-200 hover:text-white">Enquiries</Link>
           <Link to="/admin/services" className="text-indigo-200 hover:text-white">Services</Link>
           <Link to="/admin/portfolio" className="text-indigo-200 hover:text-white">Portfolio</Link>

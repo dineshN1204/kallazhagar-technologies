@@ -19,11 +19,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const sb = createClient();
-    sb.auth.getUser().then(({ data }) => {
-      setUser(data.user ?? null);
-      if (data.user) loadRole(data.user.id);
-      setLoading(false);
-    });
+    sb.auth.getUser()
+      .then(({ data }) => {
+        setUser(data.user ?? null);
+        if (data.user) loadRole(data.user.id);
+        setLoading(false);
+      })
+      .catch(() => {
+        setUser(null);
+        setLoading(false);
+      });
     const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
       const u = session?.user ?? null;
       setUser(u);
@@ -33,11 +38,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub?.subscription.unsubscribe();
   }, []);
 
-  async function loadRole(uid: string) {
+  async function loadRole(_uid: string) {
     try {
       const sb = createClient();
-      const { data } = await sb.from('admin_profiles').select('role').eq('id', uid).single();
-      setRole((data as { role?: string } | null)?.role ?? null);
+      const { data: { session } } = await sb.auth.getSession();
+      const token = session?.access_token;
+      const response = await fetch('/api/auth/role', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        setRole(null);
+        return;
+      }
+      const { role } = await response.json();
+      setRole(role);
     } catch {
       setRole(null);
     }
@@ -45,8 +60,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     const sb = createClient();
-    const { error } = await sb.auth.signInWithPassword({ email, password });
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    if (data.user) {
+      setUser(data.user);
+      await loadRole(data.user.id);
+    }
   };
 
   const signOut = async () => {

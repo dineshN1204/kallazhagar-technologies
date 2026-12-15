@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
 
 const projects = [
   { slug: 'kallazhagar-industries', title: 'Kallazhagar Industries', category: 'Corporate Website / Manufacturing', description: 'A professional digital presence for a CNC, VMC and Lathe machining company.', url: 'https://www.kallazhagarindustries.com/' },
@@ -9,6 +11,16 @@ const projects = [
 export default function Portfolio() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title="Portfolio — Real Projects. Practical Solutions."
+        description="Three verified projects representing our work across manufacturing, business management and automotive digital platforms."
+        path="/portfolio"
+        type="website"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'Portfolio', url: canonicalUrl('/portfolio') },
+        ]}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>

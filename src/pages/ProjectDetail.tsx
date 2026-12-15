@@ -1,4 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
 
 const projects: Record<string, { title: string; category: string; url: string; overview: string; features: string[]; stack: string[] }> = {
   'kallazhagar-industries': {
@@ -32,8 +34,21 @@ export default function ProjectDetail() {
   const p = projects[slug ?? ''];
   if (!p) return <div className="min-h-screen bg-slate-50 p-6"><p className="text-slate-600">Project not found.</p></div>;
 
+  const projectUrl = canonicalUrl(`/portfolio/${slug}`);
+
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title={p.title}
+        description={p.overview}
+        path={`/portfolio/${slug}`}
+        type="product"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'Portfolio', url: canonicalUrl('/portfolio') },
+          { name: p.title, url: projectUrl },
+        ]}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>

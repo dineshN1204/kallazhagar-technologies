@@ -1,4 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl, serviceSchema } from '@/lib/seo';
 
 const detail: Record<string, { title: string; summary: string; challenges: string[]; solution: string; features: string[]; stack: string[] }> = {
   'website-design-development': {
@@ -56,8 +58,27 @@ export default function ServiceDetail() {
   const s = detail[slug ?? ''];
   if (!s) return <div className="min-h-screen bg-slate-50 p-6"><p className="text-slate-600">Service not found.</p></div>;
 
+  const serviceUrl = canonicalUrl(`/services/${slug}`);
+
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title={s.title}
+        description={s.summary}
+        path={`/services/${slug}`}
+        type="service"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'Services', url: canonicalUrl('/services') },
+          { name: s.title, url: serviceUrl },
+        ]}
+        ld={serviceSchema({
+          name: s.title,
+          description: s.summary,
+          url: serviceUrl,
+          provider: 'Kallazhagar Technologies',
+        })}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>

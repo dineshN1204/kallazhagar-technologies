@@ -1,6 +1,19 @@
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
+
 export default function Terms() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title="Terms and Conditions — Kallazhagar Technologies"
+        description="These terms govern your use of the Kallazhagar Technologies website and services."
+        path="/terms-and-conditions"
+        type="website"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'Terms and Conditions', url: canonicalUrl('/terms-and-conditions') },
+        ]}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><span className="text-white">Terms and Conditions</span></li>

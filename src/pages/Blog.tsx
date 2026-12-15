@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
 
 const articles = [
   { slug: 'digital-transformation', title: 'Digital Transformation for Manufacturing', category: 'Digital Transformation', excerpt: 'How manufacturing businesses can modernize operations with digital tools.', date: '2026-01-15', readTime: '5 min' },
@@ -9,6 +11,16 @@ const articles = [
 export default function Blog() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title="Blog — Insights for a Smarter Digital Future."
+        description="Articles on web development, artificial intelligence, business automation and technology trends."
+        path="/blog"
+        type="website"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'Blog', url: canonicalUrl('/blog') },
+        ]}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>

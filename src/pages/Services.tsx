@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
 
 const services = [
   {
@@ -36,6 +38,16 @@ const services = [
 export default function Services() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title="Technology Solutions Designed Around Your Business."
+        description="Choose the solution that matches your challenge. Website design, custom web applications, AI automation, UI/UX design, e-commerce and SEO."
+        path="/services"
+        type="website"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'Services', url: canonicalUrl('/services') },
+        ]}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>

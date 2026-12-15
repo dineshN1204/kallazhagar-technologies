@@ -11,6 +11,7 @@ import BlogDetail from './pages/BlogDetail';
 import Contact from './pages/Contact';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import NotFound from './pages/NotFound';
 import Login from './pages/auth/Login';
 import { AdminNav } from './components/layout/admin-nav';
 import Overview from './pages/admin/Overview';
@@ -18,6 +19,7 @@ import Enquiries from './pages/admin/Enquiries';
 import AdminServices from './pages/admin/Services';
 import AdminPortfolio from './pages/admin/Portfolio';
 import AdminBlog from './pages/admin/Blog';
+import Invite from './pages/admin/Invite';
 import ServiceEdit from './pages/admin/ServiceEdit';
 import PortfolioEdit from './pages/admin/PortfolioEdit';
 import BlogEdit from './pages/admin/BlogEdit';
@@ -56,6 +58,7 @@ export default function App() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Overview />} />
         <Route path="enquiries" element={<Enquiries />} />
+        <Route path="invite" element={<Invite />} />
         <Route path="services" element={<AdminServices />} />
         <Route path="services/new" element={<ServiceEdit />} />
         <Route path="services/:id" element={<ServiceEdit />} />
@@ -66,7 +69,7 @@ export default function App() {
         <Route path="blog/new" element={<BlogEdit />} />
         <Route path="blog/:id" element={<BlogEdit />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
       </Routes>
       <ChatWidget />
     </>

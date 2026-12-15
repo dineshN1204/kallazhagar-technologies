@@ -1,6 +1,19 @@
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
+
 export default function Privacy() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <PageSEO
+        title="Privacy Policy — Kallazhagar Technologies"
+        description="This privacy policy explains how Kallazhagar Technologies collects, uses and protects personal information submitted through the contact form and website."
+        path="/privacy-policy"
+        type="website"
+        breadcrumbs={[
+          { name: 'Home', url: canonicalUrl('/') },
+          { name: 'Privacy Policy', url: canonicalUrl('/privacy-policy') },
+        ]}
+      />
       <nav className="bg-navy px-6 py-4">
         <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
           <li><span className="text-white">Privacy Policy</span></li>

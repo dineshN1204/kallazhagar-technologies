@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Play, BarChart3, Globe, Cpu, Cloud } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Nav } from '@/components/layout/nav';
+import PageSEO from '@/components/seo/PageSEO';
+import { canonicalUrl } from '@/lib/seo';
 
 const serviceCards = [
   {
@@ -52,6 +54,13 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#071426] text-white selection:bg-indigo-500/30" ref={containerRef}>
+      <PageSEO
+        title="Technology That Moves Your Business Forward."
+        description="We design and build powerful digital experiences, intelligent applications and automated business solutions that turn ambitious ideas into real business outcomes."
+        path="/"
+        type="website"
+        breadcrumbs={[{ name: 'Home', url: canonicalUrl('/') }]}
+      />
       <Nav />
 
       {/* Hero */}

@@ -39,3 +39,6 @@ coverage/
 # Supabase local temp
 supabase/.temp/
 
+# Playwright CLI artifacts
+.playwright-cli/
+
