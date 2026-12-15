@@ -46,7 +46,6 @@ export default {
         'caption': ['0.75rem', { lineHeight: '1.5', letterSpacing: '0.03em', textTransform: 'uppercase' }],
       },
       spacing: {
-        'space-0': '0',
         'space-1': '0.25rem',
         'space-2': '0.5rem',
         'space-3': '0.75rem',
