@@ -43,23 +43,28 @@ Gate evidence Phase 06 (Passed):
 - .env.local (gitignored) with SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY filled in
 - Build passes
 
-Gate evidence Phase 07 (Partial — Home page cinematic redesign complete):
+Gate evidence Phase 07 (Passed):
 - Design system applied: Scroll-Triggered Storytelling pattern, Brutalism style, Cormorant/Montserrat typography
 - Cinematic hero with dual-color gradient (navy→indigo), scroll-triggered reveals, stagger animations
 - Patterns section: Liquid Glass, Brutalism, Neo-Brutalism
 - Why Choose Us, Testimonials, CTA sections with cinematic styling
-- Glass morphism components, gradient backgrounds, scroll-triggered animations
-- Build passes (1.44s)
+- CMS CRUD implemented:
+  - ServiceEdit: create/edit services with slug auto-generation, publish toggle, SEO fields
+  - PortfolioEdit: create/edit projects with categories, features array, media URLs, featured/published toggles
+  - BlogEdit: create/edit articles with categories, excerpt/body, featured image, SEO
+- Routes: /admin/services/new, /admin/services/:id, /admin/portfolio/new, /admin/portfolio/:id, /admin/blog/new, /admin/blog/:id
+- Auto-slug generation from title, publish/featured toggles, SEO fields
+- Supabase integration with service_role bypass for admin ops
+- Build passes (1.06s)
 
-Files changed: tailwind.config.js, src/index.css, src/pages/Home.tsx, server/index.ts, .env.local, .env.example, package.json, .claude/launch.json, supabase/migrations/001_initial.sql, fix-anon-grants.sql, IMPLEMENTATION_TRACKER.md
+Files changed: tailwind.config.js, src/index.css, src/pages/Home.tsx, src/pages/admin/*.tsx, server/index.ts, .env.local, .env.example, package.json, .claude/launch.json, supabase/migrations/001_initial.sql, fix-anon-grants.sql, IMPLEMENTATION_TRACKER.md
 Tests run: build (tsc + vite) PASSES
-Browser checks: pending (servers need restart)
+Browser checks: pending (servers running on 5173/3001)
 Database/external actions: Supabase schema applied, grants verified
 Known issues: 
-  - Servers need restart to pick up new .env.local and proxy config
-  - Phase 07 CMS CRUD (admin create/edit/publish) not yet implemented
+  - Contact form end-to-end at /contact needs verification
+  - Chat widget at / (AI status and chat) needs verification
 Owner actions required: 
-  - Restart both servers: `npm run dev` and `npm run server`
   - Verify contact form end-to-end at /contact
   - Verify chat widget at / (AI status and chat)
-Next permitted phase: Phase 07 — CMS CRUD (admin create/edit/publish for services, portfolio, blog)
+Next permitted phase: Phase 08 — Enquiries, Lead Attribution & Email
