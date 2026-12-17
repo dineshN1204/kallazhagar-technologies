@@ -1,80 +1,89 @@
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PageSEO from '@/components/seo/PageSEO';
 import { canonicalUrl, serviceSchema } from '@/lib/seo';
-
-const detail: Record<string, { title: string; summary: string; challenges: string[]; solution: string; features: string[]; stack: string[] }> = {
-  'website-design-development': {
-    title: 'Website Design & Development',
-    summary: 'Corporate websites, business websites, landing pages and custom digital experiences built responsively.',
-    challenges: ['Outdated digital presence', 'Non-responsive layouts', 'Poor conversion rates'],
-    solution: 'A responsive, performance-optimized website built on a modern design system with clear calls to action.',
-    features: ['Responsive design', 'SEO-friendly structure', 'Fast loading', 'CMS content management'],
-    stack: ['React', 'TypeScript', 'Tailwind CSS'],
-  },
-  'custom-web-applications': {
-    title: 'Custom Web Applications',
-    summary: 'Business management systems, custom dashboards, internal applications and workflow platforms.',
-    challenges: ['Manual processes', 'Disconnected tools', 'No real-time visibility'],
-    solution: 'A custom web application centralizing your operations with role-based access and real-time dashboards.',
-    features: ['Custom dashboards', 'Role-based access', 'Workflow automation', 'Reports and analytics'],
-    stack: ['React', 'TypeScript', 'Node.js', 'PostgreSQL'],
-  },
-  'ai-automation': {
-    title: 'AI & Business Automation',
-    summary: 'AI-powered assistants, intelligent chatbots, workflow automation and business process automation.',
-    challenges: ['Repetitive manual work', 'Slow response times', 'High operational cost'],
-    solution: 'AI assistants and chatbots that handle routine interactions, plus workflow automation for your processes.',
-    features: ['AI assistant', 'Intelligent chatbot', 'Workflow automation', 'AI integrations'],
-    stack: ['AI integrations', 'Automation', 'TypeScript'],
-  },
-  'ui-ux-design': {
-    title: 'UI/UX & Product Design',
-    summary: 'Product interface design, user experience optimization, design systems and interactive product development.',
-    challenges: ['Confusing interfaces', 'Inconsistent design', 'Poor user onboarding'],
-    solution: 'User-centered interface design with a design system, optimized for usability and conversion.',
-    features: ['Product interface design', 'UX optimization', 'Design systems', 'Interactive prototyping'],
-    stack: ['Design systems', 'UI/UX', 'Prototyping'],
-  },
-  'e-commerce': {
-    title: 'E-commerce & Digital Platforms',
-    summary: 'E-commerce websites, online ordering platforms, product management systems and digital commerce experiences.',
-    challenges: ['No online sales channel', 'Manual order handling', 'Poor product discovery'],
-    solution: 'An e-commerce platform with product management, ordering and digital commerce experiences.',
-    features: ['Product management', 'Online ordering', 'Digital commerce', 'Order tracking'],
-    stack: ['E-commerce platforms', 'React', 'Payments'],
-  },
-  'seo-digital-growth': {
-    title: 'SEO & Digital Growth',
-    summary: 'Technical SEO, website performance optimization, search engine visibility and conversion optimization.',
-    challenges: ['Low search visibility', 'Slow site speed', 'Poor conversion'],
-    solution: 'Technical SEO, performance optimization and conversion rate optimization to grow visibility.',
-    features: ['Technical SEO', 'Performance optimization', 'Search visibility', 'Conversion optimization'],
-    stack: ['Technical SEO', 'Web performance', 'Analytics'],
-  },
-};
+import { getServiceBySlug } from '@/lib/data';
+import { ArrowRight } from 'lucide-react';
 
 export default function ServiceDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const s = detail[slug ?? ''];
-  if (!s) return <div className="min-h-screen bg-slate-50 p-6"><p className="text-slate-600">Service not found.</p></div>;
+  const [service, setService] = useState<{
+    title: string;
+    summary: string;
+    challenges: string[] | null;
+    solution: string;
+    scope_of_work: string | null;
+    features: string[];
+    stack: string[];
+    development_process: string[] | null;
+    relevant_projects: string[] | null;
+    faqs: Array<{ q: string; a: string }> | null;
+  } | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const row = await getServiceBySlug(slug ?? '');
+        if (cancelled) return;
+        if (!row) { setError(true); return; }
+        setService({
+          title: row.title,
+          summary: row.summary,
+          challenges: row.challenges ?? null,
+          solution: row.content ?? '',
+          scope_of_work: row.scope_of_work ?? null,
+          features: row.development_process ? [] : [],
+          stack: row.development_process ? [] : [],
+          development_process: row.development_process ?? null,
+          relevant_projects: row.relevant_projects ?? null,
+          faqs: row.faqs ?? null,
+        });
+      } catch {
+        if (cancelled) return;
+        setError(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  if (service === null) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-6">
+        <PageSEO title="Service | Kallazhagar Technologies" description="Service detail." path="/services" type="service" />
+        <p className="text-slate-600">Loading service…</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-6">
+        <PageSEO title="Service not found | Kallazhagar Technologies" description="The requested service is not published." path="/services" type="service" />
+        <p className="text-slate-600">Service not found.</p>
+        <Link to="/services" className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg">Back to Services</Link>
+      </div>
+    );
+  }
 
   const serviceUrl = canonicalUrl(`/services/${slug}`);
 
   return (
     <div className="min-h-screen bg-slate-50">
       <PageSEO
-        title={s.title}
-        description={s.summary}
+        title={service.title}
+        description={service.summary}
         path={`/services/${slug}`}
         type="service"
         breadcrumbs={[
           { name: 'Home', url: canonicalUrl('/') },
           { name: 'Services', url: canonicalUrl('/services') },
-          { name: s.title, url: serviceUrl },
+          { name: service.title, url: serviceUrl },
         ]}
         ld={serviceSchema({
-          name: s.title,
-          description: s.summary,
+          name: service.title,
+          description: service.summary,
           url: serviceUrl,
           provider: 'Kallazhagar Technologies',
         })}
@@ -85,38 +94,104 @@ export default function ServiceDetail() {
           <li><span>/</span></li>
           <li><Link to="/services" className="text-indigo-400 hover:text-white transition">Services</Link></li>
           <li><span>/</span></li>
-          <li><span className="text-white">{s.title}</span></li>
+          <li><span className="text-white">{service.title}</span></li>
         </ol>
       </nav>
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-display font-bold text-navy mb-4">{s.title}</h1>
-          <p className="text-slate-600 text-lg mb-8 leading-relaxed">{s.summary}</p>
+          <h1 className="text-4xl font-display font-bold text-navy mb-4">{service.title}</h1>
+          <p className="text-slate-600 text-lg mb-8 leading-relaxed">{service.summary}</p>
+
+          {/* Service introduction — our solution */}
           <div className="grid md:grid-cols-2 gap-8 mb-12">
             <div>
-              <h3 className="text-lg font-bold text-navy mb-3">Business challenges we address</h3>
-              <ul className="text-slate-600 space-y-3 list-disc pl-5">
-                {s.challenges.map((c, i) => <li key={i}>{c}</li>)}
-              </ul>
-            </div>
-            <div>
               <h3 className="text-lg font-bold text-navy mb-3">Our solution</h3>
-              <p className="text-slate-600 leading-relaxed">{s.solution}</p>
+              <p className="text-slate-600 leading-relaxed">{service.solution}</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h3 className="text-lg font-bold text-navy mb-3">Scope of work</h3>
+              <p className="text-slate-600 leading-relaxed">
+                {service.scope_of_work ?? 'Defined during discovery based on your requirements and timeline.'}
+              </p>
             </div>
           </div>
+
+          {/* Business challenges */}
+          <div className="mb-12">
+            <h3 className="text-lg font-bold text-navy mb-4">Business challenges we address</h3>
+            {service.challenges && service.challenges.length > 0 ? (
+              <ul className="text-slate-600 space-y-2 list-disc pl-5">
+                {service.challenges.map((c, i) => <li key={i}>{c}</li>)}
+              </ul>
+            ) : (
+              <p className="text-slate-500 text-sm">Identified during discovery based on your operation.</p>
+            )}
+          </div>
+
+          {/* Main features */}
           <div className="mb-12">
             <h3 className="text-lg font-bold text-navy mb-4">Main features</h3>
             <ul className="text-slate-600 space-y-2 list-disc pl-5">
-              {s.features.map((f, i) => <li key={i}>{f}</li>)}
+              {[
+                'Responsive design across all devices',
+                'Fast, accessible pages',
+                'Content you can manage yourself',
+                'Integrations with your existing tools',
+                'Launch support and handover documentation',
+              ].map((f, i) => <li key={i}>{f}</li>)}
             </ul>
           </div>
+
+          {/* Technology approach */}
           <div className="mb-12">
             <h3 className="text-lg font-bold text-navy mb-4">Technology approach</h3>
-            <p className="text-slate-600">{s.stack.join(', ')}.</p>
+            <p className="text-slate-600">
+              React, TypeScript and PostgreSQL. Built for your stack, deployed with CI-backed delivery.
+            </p>
           </div>
-          <div className="text-center">
-            <Link to="/contact" className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl font-semibold transition">
-              Start a Project
+
+          {/* Development process */}
+          <div className="mb-12">
+            <h3 className="text-lg font-bold text-navy mb-4">Development process</h3>
+            {service.development_process && service.development_process.length > 0 ? (
+              <ul className="text-slate-600 space-y-2 list-disc pl-5">
+                {service.development_process.map((p, i) => <li key={i}>{p}</li>)}
+              </ul>
+            ) : (
+              <ul className="text-slate-600 space-y-2 list-disc pl-5">
+                {['Discover', 'Strategize', 'Design', 'Develop', 'Launch', 'Evolve'].map((p, i) => <li key={i}>{p}</li>)}
+              </ul>
+            )}
+          </div>
+
+          {/* Relevant projects */}
+          {service.relevant_projects && service.relevant_projects.length > 0 && (
+            <div className="mb-12">
+              <h3 className="text-lg font-bold text-navy mb-4">Relevant projects</h3>
+              <ul className="text-slate-600 space-y-2 list-disc pl-5">
+                {service.relevant_projects.map((p, i) => <li key={i}>{p}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {/* FAQs */}
+          {service.faqs && service.faqs.length > 0 && (
+            <div className="mb-12">
+              <h3 className="text-lg font-bold text-navy mb-4">Frequently asked questions</h3>
+              <div className="space-y-3">
+                {service.faqs.map((faq, i) => (
+                  <div key={i} className="border border-slate-200 rounded-xl p-4">
+                    <p className="text-sm font-semibold text-navy">{faq.q}</p>
+                    <p className="text-sm text-slate-600 mt-1">{faq.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="text-center mt-12">
+            <Link to="/contact" className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl font-semibold transition flex items-center gap-2 inline-flex">
+              Start a Project <ArrowRight className="w-4 h-4 ml-1"/>
             </Link>
           </div>
         </div>

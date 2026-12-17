@@ -1,76 +1,194 @@
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PageSEO from '@/components/seo/PageSEO';
 import { canonicalUrl, articleSchema } from '@/lib/seo';
+import { Nav } from '@/components/layout/nav';
+import { getPostBySlug, getPublishedPosts } from '@/lib/data';
+import { ArrowRight, Mail, Linkedin, Facebook, Twitter } from 'lucide-react';
 
-const articles: Record<string, { title: string; category: string; excerpt: string; body: string; date: string; readTime: string }> = {
-  'digital-transformation': {
-    title: 'Digital Transformation for Manufacturing',
-    category: 'Digital Transformation',
-    excerpt: 'How manufacturing businesses can modernize operations with digital tools.',
-    body: 'Manufacturing businesses face pressure to modernize. Digital tools can improve quality control, reduce downtime and connect the shop floor to the office.',
-    date: 'January 15, 2026', readTime: '5 min',
-  },
-  'ai-business-assistants': {
-    title: 'AI Assistants for Small Business',
-    category: 'Artificial Intelligence',
-    excerpt: 'Practical ways small businesses can adopt AI-powered assistants.',
-    body: 'AI assistants handle routine inquiries, qualify leads and free up your team to focus on higher-value work.',
-    date: 'February 10, 2026', readTime: '6 min',
-  },
-  'workflow-automation': {
-    title: 'Automating Repetitive Business Processes',
-    category: 'Business Automation',
-    excerpt: 'Identifying and automating the repetitive tasks that slow your team down.',
-    body: 'Start by mapping your most repeated manual tasks, then automate them with workflow tools that integrate with your existing systems.',
-    date: 'March 5, 2026', readTime: '7 min',
-  },
+const categoryNames: Record<string, string> = {
+  '11111111-1111-1111-1111-111111111101': 'Web Development',
+  '11111111-1111-1111-1111-111111111102': 'Artificial Intelligence',
+  '11111111-1111-1111-1111-111111111103': 'Business Automation',
+  '11111111-1111-1111-1111-111111111104': 'Digital Transformation',
 };
 
 export default function BlogDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const a = articles[slug ?? ''];
-  if (!a) return <div className="min-h-screen bg-slate-50 p-6"><p className="text-slate-600">Article not found.</p></div>;
+  const [post, setPost] = useState<{
+    title: string;
+    excerpt: string;
+    body: string;
+    date: string;
+    readTime: string;
+    category: string;
+    image: string | null;
+    authorId: string | null;
+    categoryId: string | null;
+  } | null>(null);
+  const [error, setError] = useState(false);
+  const [related, setRelated] = useState<{ slug: string; title: string }[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const row = await getPostBySlug(slug ?? '');
+        if (cancelled) return;
+        if (!row) { setError(true); return; }
+        setPost({
+          title: row.title,
+          excerpt: row.excerpt ?? '',
+          body: row.body ?? '',
+          date: new Date(row.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
+          readTime: '5 min',
+          category: categoryNames[row.category_id ?? ''] || 'Insights',
+          image: row.featured_image ?? null,
+          authorId: row.author_id ?? null,
+          categoryId: row.category_id ?? null,
+        });
+
+        const rows = await getPublishedPosts();
+        if (cancelled) return;
+        const relatedPosts = rows
+          .filter((p) => p.category_id === row.category_id && p.slug !== row.slug)
+          .slice(0, 3)
+          .map((p) => ({ slug: p.slug, title: p.title }));
+        setRelated(relatedPosts);
+      } catch {
+        if (cancelled) return;
+        setError(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  if (post === null) {
+    return (
+      <div className="min-h-screen bg-navy text-white p-6">
+        <PageSEO title="Article | Kallazhagar Technologies" description="Blog article." path="/blog" type="article" />
+        <Nav />
+        <p className="text-slate-400">Loading article…</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-navy text-white p-6">
+        <PageSEO title="Article not found | Kallazhagar Technologies" description="The requested article is not published." path="/blog" type="article" />
+        <Nav />
+        <p className="text-slate-400">Article not found.</p>
+        <Link to="/blog" className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-[0_0_20px_rgba(98,91,255,0.35)]">
+          Back to Blog
+        </Link>
+      </div>
+    );
+  }
 
   const articleUrl = canonicalUrl(`/blog/${slug}`);
+  const shareUrl = encodeURIComponent(articleUrl);
+  const shareText = encodeURIComponent(post.title);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-navy text-white selection:bg-indigo-500/30">
       <PageSEO
-        title={a.title}
-        description={a.excerpt}
+        title={post.title}
+        description={post.excerpt}
         path={`/blog/${slug}`}
         type="article"
         breadcrumbs={[
           { name: 'Home', url: canonicalUrl('/') },
           { name: 'Blog', url: canonicalUrl('/blog') },
-          { name: a.title, url: articleUrl },
+          { name: post.title, url: articleUrl },
         ]}
         ld={articleSchema({
-          headline: a.title,
-          description: a.excerpt,
+          headline: post.title,
+          description: post.excerpt,
           url: articleUrl,
-          datePublished: a.date,
+          datePublished: post.date,
           author: 'Kallazhagar Technologies',
         })}
       />
-      <nav className="bg-navy px-6 py-4">
-        <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
-          <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>
-          <li><span>/</span></li>
-          <li><Link to="/blog" className="text-indigo-400 hover:text-white transition">Blog</Link></li>
-          <li><span>/</span></li>
-          <li><span className="text-white">{a.title}</span></li>
-        </ol>
-      </nav>
+      <Nav />
+
       <section className="py-20 px-6">
         <article className="max-w-3xl mx-auto">
-          <span className="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-3 block">{a.category}</span>
-          <h1 className="text-4xl font-display font-bold text-navy mb-4">{a.title}</h1>
-          <div className="text-xs text-slate-500 mb-8">{a.date} · {a.readTime}</div>
-          <div className="text-slate-600 leading-relaxed mb-8">{a.excerpt}</div>
-          <div className="prose prose-slate max-w-none">{a.body}</div>
-          <div className="mt-12 pt-8 border-t border-slate-200">
-            <Link to="/blog" className="text-indigo-600 font-semibold hover:underline">← Back to Blog</Link>
+          {post.image && (
+            <div className="mb-8">
+              <img src={post.image} alt={post.title} className="w-full h-64 object-cover rounded-2xl" />
+            </div>
+          )}
+          <span className="text-[10px] font-mono font-semibold text-indigo-400 uppercase tracking-wider mb-3 block">{post.category}</span>
+          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight mb-6 text-white leading-tight">{post.title}</h1>
+          <div className="flex items-center gap-4 text-[10px] font-mono text-slate-500 mb-8">
+            <span>{post.date} · {post.readTime}</span>
+          </div>
+          <div className="text-slate-300 leading-relaxed mb-8 max-w-xl">{post.excerpt}</div>
+          <div className="text-slate-300 leading-relaxed max-w-xl">{post.body}</div>
+
+          {/* Social sharing */}
+          <div className="mt-12 pt-8 border-t border-white/10 mb-12">
+            <h3 className="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Share this article</h3>
+            <div className="flex gap-3">
+              <a
+                href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
+                aria-label="Share on Twitter"
+              >
+                <Twitter className="w-5 h-5"/>
+              </a>
+              <a
+                href={`https://www.linkedin.com/sharing/share-offsite?url=${shareUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
+                aria-label="Share on LinkedIn"
+              >
+                <Linkedin className="w-5 h-5"/>
+              </a>
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
+                aria-label="Share on Facebook"
+              >
+                <Facebook className="w-5 h-5"/>
+              </a>
+              <a
+                href={`mailto:?subject=${shareText}&body=${shareUrl}`}
+                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
+                aria-label="Share via email"
+              >
+                <Mail className="w-5 h-5"/>
+              </a>
+            </div>
+          </div>
+
+          {/* Related articles */}
+          {related.length > 0 && (
+            <div className="mt-12 pt-8 border-t border-white/10 mb-12">
+              <h3 className="text-lg font-bold text-white mb-6">Related articles</h3>
+              <div className="grid sm:grid-cols-3 gap-6">
+                {related.map((a) => (
+                  <div key={a.slug} className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:border-indigo-500/40 transition">
+                    <h4 className="text-base font-bold text-white mb-2">{a.title}</h4>
+                    <Link to={`/blog/${a.slug}`} className="text-sm font-semibold text-indigo-400 hover:text-cyan-400 transition inline-flex items-center gap-1">
+                      Read article<ArrowRight className="w-3 h-3"/>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-12 pt-8 border-t border-white/10">
+            <Link to="/blog" className="text-indigo-400 font-semibold hover:text-cyan-400 transition inline-flex items-center gap-1">
+              Back to Blog
+            </Link>
           </div>
         </article>
       </section>

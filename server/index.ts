@@ -2,15 +2,35 @@ import express from 'express';
 import cors from 'cors';
 import { createClient } from '@supabase/supabase-js';
 import { config } from 'dotenv';
-import { z } from 'zod';
 import { sendEnquiryEmail, generateEnquiryEmail } from '../src/lib/email';
 import { chatCompletion } from '../src/lib/ai';
+import { contactSchema, inviteSchema, statusUpdateSchema } from '../src/lib/validations/contact';
 
 config({ path: '.env.local' });
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+/*--------------------------------------------------------------
+  Security headers
+--------------------------------------------------------------*/
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com; " +
+    "img-src 'self' data: https:; " +
+    "connect-src 'self' http://localhost:3001 https://api.resend.com; " +
+    "frame-ancestors 'none';"
+  );
+  next();
+});
 
 const supabase = createClient(
   process.env.SUPABASE_URL!,
@@ -121,35 +141,7 @@ async function buildSystemPrompt(): Promise<string> {
 /*--------------------------------------------------------------
   Schemas
 --------------------------------------------------------------*/
-const contactSchema = z.object({
-  name: z.string().trim().min(1).max(100),
-  email: z.string().trim().email(),
-  company: z.string().trim().max(100).optional().nullable(),
-  phone: z.string().trim().max(50).optional().nullable(),
-  service: z.enum([
-    'Website Design & Development',
-    'Custom Web Applications',
-    'AI & Business Automation',
-    'UI/UX & Product Design',
-    'E-commerce & Digital Platforms',
-    'SEO & Digital Growth',
-  ]),
-  budget: z.string().trim().max(100).optional().nullable(),
-  description: z.string().trim().min(10).max(2000),
-  preferred_contact_method: z.enum(['Email', 'Phone', 'WhatsApp']),
-  attribution: z.record(z.string()).optional(),
-});
-
-const inviteSchema = z.object({
-  email: z.string().trim().email(),
-  role: z.enum(['owner', 'administrator', 'editor', 'sales']).default('editor'),
-});
-
-const statusUpdateSchema = z.object({
-  status: z.enum(['new', 'reviewing', 'contacted', 'qualified', 'proposal_sent', 'won', 'lost', 'spam', 'archived']),
-  internal_notes: z.string().trim().max(2000).optional(),
-});
-
+// Validation schemas imported from shared module (src/lib/validations/contact)
 app.post(
   '/api/contact',
   rateLimit('/api/contact', CONTACT_MAX),
@@ -282,6 +274,107 @@ app.post(
   }
 );
 
+/*--------------------------------------------------------------
+  Sitemap — published public URLs only
+--------------------------------------------------------------*/
+const SITE_URL = process.env.SITE_URL || 'http://localhost:5173';
+
+function urlset(urls: { loc: string; lastmod?: string; changefreq?: string; priority?: number }[]): string {
+  const items = urls
+    .map(
+      (u) =>
+        `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}${u.changefreq ? `<changefreq>${u.changefreq}</changefreq>` : ''}${u.priority !== undefined ? `<priority>${u.priority}</priority>` : ''}</url>`
+    )
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</urlset>\n`;
+}
+
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const [services, projects, posts] = await Promise.all([
+      supabase.from('services').select('slug, updated_at').eq('published', true),
+      supabase.from('portfolio_projects').select('slug, updated_at').eq('published', true),
+      supabase.from('blog_posts').select('slug, updated_at').eq('published', true),
+    ]);
+
+    const now = new Date().toISOString();
+    const urls: { loc: string; lastmod?: string; changefreq?: string; priority?: number }[] = [
+      { loc: `${SITE_URL}/`, lastmod: now, changefreq: 'weekly', priority: 1 },
+      { loc: `${SITE_URL}/about`, lastmod: now, changefreq: 'monthly', priority: 0.8 },
+      { loc: `${SITE_URL}/services`, lastmod: now, changefreq: 'weekly', priority: 0.9 },
+      { loc: `${SITE_URL}/portfolio`, lastmod: now, changefreq: 'weekly', priority: 0.9 },
+      { loc: `${SITE_URL}/blog`, lastmod: now, changefreq: 'weekly', priority: 0.8 },
+      { loc: `${SITE_URL}/contact`, lastmod: now, changefreq: 'monthly', priority: 0.7 },
+      { loc: `${SITE_URL}/privacy-policy`, lastmod: now, changefreq: 'yearly', priority: 0.5 },
+      { loc: `${SITE_URL}/terms-and-conditions`, lastmod: now, changefreq: 'yearly', priority: 0.5 },
+    ];
+
+    (services.data ?? []).forEach((s) => {
+      urls.push({ loc: `${SITE_URL}/services/${s.slug}`, lastmod: s.updated_at ?? now, changefreq: 'monthly', priority: 0.8 });
+    });
+    (projects.data ?? []).forEach((p) => {
+      urls.push({ loc: `${SITE_URL}/portfolio/${p.slug}`, lastmod: p.updated_at ?? now, changefreq: 'monthly', priority: 0.8 });
+    });
+    (posts.data ?? []).forEach((p) => {
+      urls.push({ loc: `${SITE_URL}/blog/${p.slug}`, lastmod: p.updated_at ?? now, changefreq: 'weekly', priority: 0.7 });
+    });
+
+    res.set('Content-Type', 'application/xml');
+    res.send(urlset(urls));
+  } catch {
+    res.status(500).send('Sitemap unavailable');
+  }
+});
+
+/*--------------------------------------------------------------
+  Robots.txt
+--------------------------------------------------------------*/
+app.get('/robots.txt', (req, res) => {
+  res.set('Content-Type', 'text/plain');
+  res.send(
+    `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`
+  );
+});
+
+/*--------------------------------------------------------------
+  Chat persistence — anonymous visitor conversations
+--------------------------------------------------------------*/
+app.post('/api/chat/conversations', async (req, res) => {
+  try {
+    const { session_id, visitor_name } = req.body;
+    if (!session_id || typeof session_id !== 'string') {
+      return res.status(400).json({ ok: false, error: 'session_id required' });
+    }
+    const { data, error } = await supabase
+      .from('chat_conversations')
+      .insert({ session_id, visitor_name: visitor_name ?? null })
+      .select()
+      .single();
+    if (error) return res.status(500).json({ ok: false, error: 'Could not create conversation' });
+    return res.json({ ok: true, conversation: data });
+  } catch {
+    return res.status(500).json({ ok: false, error: 'Could not create conversation' });
+  }
+});
+
+app.post('/api/chat/messages', async (req, res) => {
+  try {
+    const { conversation_id, role, content } = req.body;
+    if (!conversation_id || !role || !content) {
+      return res.status(400).json({ ok: false, error: 'conversation_id, role and content required' });
+    }
+    const { data, error } = await supabase
+      .from('chat_messages')
+      .insert({ conversation_id, role, content })
+      .select()
+      .single();
+    if (error) return res.status(500).json({ ok: false, error: 'Could not save message' });
+    return res.json({ ok: true, message: data });
+  } catch {
+    return res.status(500).json({ ok: false, error: 'Could not save message' });
+  }
+});
+
 app.get('/api/auth/role', async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
@@ -409,6 +502,90 @@ app.patch(
     if (error || !data) return res.status(404).json({ ok: false, error: 'Enquiry not found' });
 
     return res.json({ ok: true, enquiry: data });
+  }
+);
+
+// Admin dashboard stats — authenticated admins only
+app.get(
+  '/api/admin/stats',
+  requireRole(['owner', 'administrator', 'editor', 'sales']),
+  async (req, res) => {
+    try {
+      const { data: enquiries, error: eErr } = await supabase
+        .from('enquiries')
+        .select('id, name, email, service, status, created_at, lead_attribution(utm_source)')
+        .order('created_at', { ascending: false });
+
+      if (eErr) return res.status(500).json({ ok: false, error: 'Could not load enquiries' });
+
+      const byStatus: Record<string, number> = {};
+      const leadSources: Record<string, number> = {};
+      const recentSubmissions = (enquiries ?? []).slice(0, 10).map((e: any) => ({
+        id: e.id,
+        name: e.name,
+        email: e.email,
+        service: e.service,
+        status: e.status,
+        created_at: e.created_at,
+      }));
+
+      for (const e of enquiries ?? []) {
+        byStatus[e.status] = (byStatus[e.status] || 0) + 1;
+        const src = e.lead_attribution?.[0]?.utm_source ?? 'direct';
+        leadSources[src] = (leadSources[src] || 0) + 1;
+      }
+
+      const [{ data: services }, { data: projects }, { data: posts }] = await Promise.all([
+        supabase.from('services').select('published'),
+        supabase.from('portfolio_projects').select('published'),
+        supabase.from('blog_posts').select('published'),
+      ]);
+
+      const contentCounts = {
+        services: {
+          total: (services ?? []).length,
+          published: (services ?? []).filter((s: any) => s.published).length,
+          draft: (services ?? []).filter((s: any) => !s.published).length,
+        },
+        projects: {
+          total: (projects ?? []).length,
+          published: (projects ?? []).filter((p: any) => p.published).length,
+          draft: (projects ?? []).filter((p: any) => !p.published).length,
+        },
+        posts: {
+          total: (posts ?? []).length,
+          published: (posts ?? []).filter((p: any) => p.published).length,
+          draft: (posts ?? []).filter((p: any) => !p.published).length,
+        },
+      };
+
+      const { data: activity, error: aErr } = await supabase
+        .from('audit_logs')
+        .select('action, target_type, target_id, summary, created_at')
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (aErr) return res.status(500).json({ ok: false, error: 'Could not load activity' });
+
+      return res.json({
+        ok: true,
+        timeRange: 'Last 30 days',
+        enquiries_total: (enquiries ?? []).length,
+        enquiries_by_status: byStatus,
+        recent_submissions: recentSubmissions,
+        lead_sources: leadSources,
+        content_counts: contentCounts,
+        recent_activity: (activity ?? []).map((a: any) => ({
+          action: a.action,
+          target_type: a.target_type,
+          target_id: a.target_id,
+          summary: a.summary,
+          created_at: a.created_at,
+        })),
+      });
+    } catch {
+      return res.status(500).json({ ok: false, error: 'Could not load stats' });
+    }
   }
 );
 

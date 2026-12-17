@@ -25,6 +25,7 @@ export function AdminNav() {
           <Link to="/admin/services" className="text-indigo-200 hover:text-white">Services</Link>
           <Link to="/admin/portfolio" className="text-indigo-200 hover:text-white">Portfolio</Link>
           <Link to="/admin/blog" className="text-indigo-200 hover:text-white">Blog</Link>
+          <Link to="/admin/settings" className="text-indigo-200 hover:text-white">Settings</Link>
           <button
             onClick={handleSignOut}
             className="bg-transparent hover:bg-white/10 text-white px-4 py-2 rounded-lg border border-white/20 transition font-medium"

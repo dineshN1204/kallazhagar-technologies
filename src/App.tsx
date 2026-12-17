@@ -23,6 +23,7 @@ import Invite from './pages/admin/Invite';
 import ServiceEdit from './pages/admin/ServiceEdit';
 import PortfolioEdit from './pages/admin/PortfolioEdit';
 import BlogEdit from './pages/admin/BlogEdit';
+import Settings from './pages/admin/Settings';
 import ChatWidget from './components/chat/ChatWidget';
 
 function AdminLayout() {
@@ -59,6 +60,7 @@ export default function App() {
         <Route index element={<Overview />} />
         <Route path="enquiries" element={<Enquiries />} />
         <Route path="invite" element={<Invite />} />
+        <Route path="settings" element={<Settings />} />
         <Route path="services" element={<AdminServices />} />
         <Route path="services/new" element={<ServiceEdit />} />
         <Route path="services/:id" element={<ServiceEdit />} />
