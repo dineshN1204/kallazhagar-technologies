@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Play, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { FaqItem, Reveal, SectionHead, ServiceIcon, Ticker } from '@/components/ui/page';
+import { motion, useReducedMotion } from 'motion/react';
 import { Nav } from '@/components/layout/nav';
 import { Footer } from '@/components/layout/footer';
 import PageSEO from '@/components/seo/PageSEO';
@@ -18,12 +20,42 @@ const faqs = [
   { q: 'How can we discuss a new project?', a: 'Use the contact form or book a time with the team. We will reply with next steps and a rough outline.' },
 ];
 
+const processSteps = [
+  { step: '01', title: 'Discover', desc: 'We learn your business, goals and constraints.' },
+  { step: '02', title: 'Strategize', desc: 'A plan shaped around your timeline and budget.' },
+  { step: '03', title: 'Design', desc: 'Interfaces and architecture before a line of code.' },
+  { step: '04', title: 'Develop', desc: 'Clean, tested code built for your stack.' },
+  { step: '05', title: 'Launch', desc: 'Deployed, verified and handed over with documentation.' },
+  { step: '06', title: 'Evolve', desc: 'Support, metrics and iteration after launch.' },
+];
+
+const stackGroups = [
+  { title: 'Frontend', items: ['React 19', 'TypeScript', 'Tailwind CSS', 'React Router'] },
+  { title: 'Backend', items: ['Node.js', 'Express', 'REST APIs'] },
+  { title: 'Database', items: ['PostgreSQL', 'Supabase', 'Row Level Security'] },
+  { title: 'AI & Automation', items: ['AI assistants', 'Workflow automation', 'Intelligent integrations'] },
+  { title: 'Infrastructure', items: ['Cloud hosting', 'CI/CD', 'Performance optimization'] },
+  { title: 'Design', items: ['Design systems', 'Product interface', 'Accessibility'] },
+];
+
+const industries = ['Manufacturing', 'Automotive', 'Retail & E-commerce', 'Education', 'Professional Services', 'Small & Medium Businesses', 'Startups'];
+
+const whyUs = [
+  { title: 'Business-First Thinking', desc: 'Every solution starts with your business challenge, not the tech stack.' },
+  { title: 'Tailored Technology Solutions', desc: 'Custom-built software shaped around your workflows, not off-the-shelf compromises.' },
+  { title: 'Modern Development Practices', desc: 'React, TypeScript, Node.js and PostgreSQL with CI-backed delivery.' },
+  { title: 'Scalable Architecture', desc: 'Systems designed to grow with your users, data and traffic.' },
+  { title: 'User-Centered Design', desc: 'Interfaces built for real people, with usability and accessibility from day one.' },
+  { title: 'Reliable Technical Support', desc: 'Ongoing maintenance and support after launch, not a handoff and goodbye.' },
+];
+
 export default function Home() {
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
   const [services, setServices] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     let cancelled = false;
@@ -51,16 +83,16 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-navy text-white">
+      <div className="min-h-screen bg-ink text-white">
         <PageSEO title="Kallazhagar Technologies" description="Technology that moves your business forward." path="/" type="website" />
         <Nav />
-        <section className="py-32 flex items-center justify-center">
+        <section className="flex min-h-[70vh] items-center justify-center px-6" aria-busy="true" aria-label="Loading">
           <div className="text-center">
-            <div className="w-12 h-12 border-2 border-indigo-500/50 rounded-full flex items-center justify-center mx-auto mb-4 animate-[spin_4s_linear_infinite]">
-              <ArrowRight className="w-6 h-6 text-indigo-400"/>
+            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full border-2 border-volt/40">
+              <ArrowRight className="h-6 w-6 animate-pulse text-volt" />
             </div>
-            <h1 className="text-4xl font-display font-bold tracking-tight mb-2">Loading…</h1>
-            <p className="text-slate-400 text-sm">Preparing the experience.</p>
+            <p className="font-display text-2xl font-bold">Loading…</p>
+            <p className="mt-2 text-sm text-white/50">Preparing the experience.</p>
           </div>
         </section>
       </div>
@@ -70,9 +102,13 @@ export default function Home() {
   const contact = (settings?.contact as Record<string, string> | undefined) ?? {};
   const social = (settings?.social as Record<string, string> | undefined) ?? {};
   const footerText = (settings?.footer_text as string | undefined) ?? '© 2026 Kallazhagar Technologies. All rights reserved.';
+  const tickerItems = services.length > 0
+    ? services.map((s: any) => s.title)
+    : ['Websites', 'Web Apps', 'AI Automation', 'UI/UX Design', 'E-commerce', 'SEO'];
+  const heroAnim = reduce ? {} : { initial: { opacity: 0, y: 36 }, animate: { opacity: 1, y: 0 } };
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-accent/20">
+    <div className="min-h-screen bg-background text-foreground">
       <PageSEO
         title="Technology That Moves Your Business Forward."
         description="We design and build powerful digital experiences, intelligent applications and automated business solutions that turn ambitious ideas into real business outcomes."
@@ -82,495 +118,347 @@ export default function Home() {
       />
       <Nav />
 
-      {/* SECTION 01 — DUAL-COLOR HERO */}
-      <header className="relative overflow-hidden bg-navy text-white min-h-[70vh]">
-        <div className="absolute inset-0 z-0 bg-[linear-gradient(135deg,#071426_0%,#0a1f36_45%,#625BFF_100%)] opacity-60"/>
-        <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_80%_60%_at_85%_20%,rgba(98,91,255,0.35),transparent_55%)]"/>
-        <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_60%_40%_at_15%_85%,rgba(53,215,232,0.15),transparent_50%)]"/>
+      {/* HERO — dark editorial (Slash) + loud accent (Crazy Creative) */}
+      <header className="relative overflow-hidden bg-ink text-white">
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[size:72px_72px]" />
+        <div aria-hidden="true" className="absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full bg-volt/15 blur-[140px]" />
+        <div aria-hidden="true" className="absolute -bottom-52 left-1/4 h-[420px] w-[420px] rounded-full bg-sunshine/10 blur-[120px]" />
 
-        <div className="absolute top-0 right-0 z-0 w-[600px] h-[600px] rounded-full bg-indigo-500/10 blur-[120px] -mt-20"/>
-        <div className="absolute bottom-0 left-0 z-0 w-[500px] h-[500px] rounded-full bg-cyan-500/5 blur-[100px]"/>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 pb-24 pt-16 lg:grid-cols-12 lg:pb-32 lg:pt-24">
+          <div className="min-w-0 lg:col-span-7">
+            <motion.p {...heroAnim} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="eyebrow text-volt">
+              <span className="h-px w-8 bg-volt" aria-hidden="true" /> Digital Engineering
+            </motion.p>
+            <motion.h1
+              {...heroAnim}
+              transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-6 font-display text-[2.55rem] font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl xl:text-[5.2rem]"
+            >
+              Technology that moves your business{' '}
+              <span className="font-serifit font-normal italic tracking-normal text-volt">forward.</span>
+            </motion.h1>
+            <motion.p
+              {...heroAnim}
+              transition={{ duration: 0.7, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-7 max-w-xl text-lg leading-relaxed text-white/65 md:text-xl"
+            >
+              We design and build powerful digital experiences, intelligent applications and automated business
+              solutions that turn ambitious ideas into real business outcomes.
+            </motion.p>
+            <motion.div {...heroAnim} transition={{ duration: 0.7, delay: 0.36, ease: [0.22, 1, 0.36, 1] }} className="mt-10 flex flex-col gap-4 sm:flex-row">
+              <Link to="/contact" className="btn-primary">
+                Let&apos;s build something great <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/portfolio"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-4 text-base font-semibold text-white transition-all hover:-translate-y-0.5 hover:border-volt hover:text-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+              >
+                <Play className="h-4 w-4" /> Explore our work
+              </Link>
+            </motion.div>
+            <motion.p {...heroAnim} transition={{ duration: 0.7, delay: 0.48, ease: [0.22, 1, 0.36, 1] }} className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
+              <span className="text-volt">Build smarter.</span>
+              <span aria-hidden="true" className="text-white/25">/</span><span>Work faster.</span>
+              <span aria-hidden="true" className="text-white/25">/</span><span>Grow further.</span>
+              {projects.length > 0 && <><span aria-hidden="true" className="text-white/25">/</span><span>{projects.length} published project{projects.length === 1 ? '' : 's'}</span></>}
+            </motion.p>
+          </div>
 
-        <div className="max-w-7xl mx-auto px-6 relative z-10 pt-20 pb-32 lg:pt-32 lg:pb-40">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-20 items-center">
-
-            {/* Left: content */}
-            <div className="col-span-1 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 mb-8">
-                <span className="w-px h-3 bg-accent"/>
-                <span className="text-[11px] font-mono font-semibold text-cyan-400 uppercase tracking-widest">Digital Engineering</span>
+          {/* Capability panel — product-style UI, real counts only */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 44, rotate: 1 }}
+            animate={{ opacity: 1, y: 0, rotate: 0 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="relative min-w-0 lg:col-span-5"
+          >
+            <p aria-hidden="true" className="absolute -top-9 right-2 hidden rotate-[-4deg] font-hand text-2xl text-volt lg:block">
+              real work, scroll down ↓
+            </p>
+            <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-white/[0.06] shadow-[0_40px_120px_rgba(0,0,0,0.5)] backdrop-blur-md">
+              <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">How we work</span>
+                <span className="flex gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-volt" />
+                </span>
               </div>
-              <h1 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl text-white tracking-tight leading-tight mb-8">
-                <span className="block">Technology That Moves Your Business</span>
-                <span className="block mt-2 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-400 to-indigo-600">Forward.</span>
-              </h1>
-              <p className="text-slate-400 text-lg md:text-xl leading-relaxed max-w-xl mb-10">
-                We design and build powerful digital experiences, intelligent applications and automated business
-                solutions that turn ambitious ideas into real business outcomes.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/contact" className="btn-primary flex items-center justify-center gap-2">
-                  Let's Build Something Great <ArrowRight className="w-4 h-4 ml-1"/>
-                </Link>
-                <Link to="/portfolio" className="btn-secondary flex items-center justify-center gap-2">
-                  <Play className="w-4 h-4"/> Explore Our Work
-                </Link>
-              </div>
-              <div className="mt-14 flex items-center gap-3">
-                <span className="w-px h-5 bg-indigo-500/50"/>
-                <span className="text-indigo-400 font-semibold text-xs tracking-wider">Build Smarter.</span>
-                <span className="text-white font-semibold text-xs tracking-wider">Work Faster.</span>
-                <span className="text-cyan-400 font-semibold text-xs tracking-wider">Grow Further.</span>
+              <ul className="divide-y divide-white/8">
+                {processSteps.slice(0, 4).map((s) => (
+                  <li key={s.step} className="flex items-center gap-4 px-6 py-4">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-volt/15 font-mono text-xs font-bold text-volt">{s.step}</span>
+                    <span className="min-w-0">
+                      <span className="block font-display font-bold text-white">{s.title}</span>
+                      <span className="block truncate text-sm text-white/50">{s.desc}</span>
+                    </span>
+                    <Check className="ml-auto h-4 w-4 shrink-0 text-volt" aria-hidden="true" />
+                  </li>
+                ))}
+              </ul>
+              <div className="grid grid-cols-2 divide-x divide-white/10 border-t border-white/10">
+                <div className="px-6 py-5">
+                  <p className="font-display text-3xl font-extrabold text-white">{services.length || '—'}</p>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Published services</p>
+                </div>
+                <div className="px-6 py-5">
+                  <p className="font-display text-3xl font-extrabold text-volt">{projects.length || '—'}</p>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Published projects</p>
+                </div>
               </div>
             </div>
-
-            {/* Right: digital interface composition — premium tech dashboard */}
-            <div className="col-span-1 lg:col-span-5 flex justify-center">
-              <div className="relative w-full max-w-[580px] aspect-[1.1]">
-                {/* Main container */}
-                <div className="absolute inset-0 bg-navy/60 border border-white/10 rounded-2xl shadow-[0_0_100px_rgba(98,91,255,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] overflow-hidden"/>
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(98,91,255,0.06)_0%,transparent_50%,rgba(53,215,232,0.04)_100%)]"/>
-
-                {/* Floating dashboard panels */}
-                <div className="absolute top-6 left-6 w-64 h-40 bg-white/5 border border-white/10 rounded-xl backdrop-blur-sm shadow-[0_8px_32px_rgba(0,0,0,0.3)] animate-float">
-                  <div className="p-4 h-full">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Analytics</span>
-                      <div className="w-2 h-2 bg-cyan-400 rounded-full"/>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm"><span className="text-slate-400">Revenue</span><span className="text-white font-semibold">$127.4K</span></div>
-                      <div className="flex justify-between text-sm"><span className="text-slate-400">Users</span><span className="text-white font-semibold">8.2K</span></div>
-                      <div className="flex justify-between text-sm"><span className="text-slate-400">Conversion</span><span className="text-white font-semibold">3.2%</span></div>
-                    </div>
-                    <div className="absolute bottom-3 left-3 right-3 h-12 bg-white/5 rounded-lg border border-white/5 flex items-end p-2">
-                      <div className="flex w-full h-full items-end justify-around gap-1">
-                        <div className="flex-1 bg-indigo-500/60 rounded-t" style={{height: '65%'}}/>
-                        <div className="flex-1 bg-indigo-400/60 rounded-t" style={{height: '85%'}}/>
-                        <div className="flex-1 bg-indigo-500/80 rounded-t" style={{height: '45%'}}/>
-                        <div className="flex-1 bg-indigo-400/80 rounded-t" style={{height: '75%'}}/>
-                        <div className="flex-1 bg-cyan-400/60 rounded-t" style={{height: '90%'}}/>
-                        <div className="flex-1 bg-indigo-500/60 rounded-t" style={{height: '55%'}}/>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="absolute top-6 right-6 w-56 h-48 bg-white/5 border border-white/10 rounded-xl backdrop-blur-sm shadow-[0_8px_32px_rgba(0,0,0,0.3)] animate-float" style={{animationDelay: '1s'}}>
-                  <div className="p-4 h-full">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Pipeline</span>
-                      <div className="w-2 h-2 bg-indigo-400 rounded-full"/>
-                    </div>
-                    <div className="space-y-3">
-                      <div className="p-3 bg-white/5 rounded-lg border border-white/5">
-                        <div className="flex justify-between text-xs mb-1"><span className="text-slate-400">Onboarding</span><span className="text-cyan-400 font-medium">Active</span></div>
-                        <div className="h-1.5 bg-white/10 rounded-full overflow-hidden"><div className="h-full bg-indigo-500 rounded-full" style={{width: '78%'}}/></div>
-                      </div>
-                      <div className="p-3 bg-white/5 rounded-lg border border-white/5">
-                        <div className="flex justify-between text-xs mb-1"><span className="text-slate-400">Integration</span><span className="text-indigo-400 font-medium">Pending</span></div>
-                        <div className="h-1.5 bg-white/10 rounded-full overflow-hidden"><div className="h-full bg-indigo-400 rounded-full" style={{width: '45%'}}/></div>
-                      </div>
-                      <div className="p-3 bg-white/5 rounded-lg border border-white/5">
-                        <div className="flex justify-between text-xs mb-1"><span className="text-slate-400">Testing</span><span className="text-slate-500 font-medium">Queued</span></div>
-                        <div className="h-1.5 bg-white/10 rounded-full overflow-hidden"><div className="h-full bg-slate-500 rounded-full" style={{width: '12%'}}/></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Central interactive node map */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="relative w-80 h-80">
-                    {/* Orbiting nodes */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-6 bg-cyan-400/20 border border-cyan-400/40 rounded-full flex items-center justify-center">
-                      <div className="w-1.5 h-1.5 bg-cyan-400 rounded-full shadow-[0_0_8px_rgba(53,215,232,0.8)]"/>
-                    </div>
-                    <div className="absolute top-1/2 right-0 -translate-y-1/2 w-5 h-5 bg-indigo-500/20 border border-indigo-500/40 rounded-full flex items-center justify-center">
-                      <div className="w-1 h-1 bg-indigo-400 rounded-full shadow-[0_0_8px_rgba(98,91,255,0.8)]"/>
-                    </div>
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 bg-white/10 border border-white/20 rounded-full flex items-center justify-center">
-                      <div className="w-0.5 h-0.5 bg-white/50 rounded-full"/>
-                    </div>
-                    <div className="absolute top-1/2 left-0 -translate-y-1/2 w-4 h-4 bg-white/10 border border-white/20 rounded-full flex items-center justify-center">
-                      <div className="w-0.5 h-0.5 bg-white/50 rounded-full"/>
-                    </div>
-                    {/* Center hub */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-600/30 to-indigo-900/50 border border-indigo-400/30 flex items-center justify-center shadow-[0_0_40px_rgba(98,91,255,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]">
-                        <div className="w-14 h-14 rounded-full bg-navy/80 flex items-center justify-center border border-indigo-500/20 shadow-[inset_0_2px_8px_rgba(0,0,0,0.5)]">
-                          <span className="text-5xl font-display font-bold text-cyan-400 drop-shadow-[0_0_12px_rgba(53,215,232,0.6)]">K</span>
-                        </div>
-                      </div>
-                    </div>
-                    {/* Connecting lines */}
-                    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 320 320">
-                      <defs>
-                        <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#625BFF" stopOpacity="0.4"/>
-                          <stop offset="100%" stopColor="#35D7E8" stopOpacity="0.2"/>
-                        </linearGradient>
-                      </defs>
-                      <line x1="160" y1="20" x2="160" y2="140" stroke="url(#lineGrad)" strokeWidth="1.5" strokeDasharray="8,6"/>
-                      <line x1="300" y1="160" x2="180" y2="160" stroke="url(#lineGrad)" strokeWidth="1.5" strokeDasharray="8,6"/>
-                      <line x1="160" y1="300" x2="160" y2="180" stroke="url(#lineGrad)" strokeWidth="1.5" strokeDasharray="8,6"/>
-                      <line x1="20" y1="160" x2="140" y2="160" stroke="url(#lineGrad)" strokeWidth="1.5" strokeDasharray="8,6"/>
-                    </svg>
-                  </div>
-                </div>
-
-                {/* Floating metric cards */}
-                <div className="absolute bottom-8 left-8 w-40 h-24 bg-white/5 border border-white/10 rounded-xl backdrop-blur-sm shadow-[0_8px_32px_rgba(0,0,0,0.3)] animate-float" style={{animationDelay: '2s'}}>
-                  <div className="p-3 h-full flex flex-col justify-between">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Uptime</span>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-display font-bold text-white">99.9%</span>
-                      <span className="text-[10px] text-cyan-400">SLA</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="absolute bottom-8 right-8 w-40 h-24 bg-white/5 border border-white/10 rounded-xl backdrop-blur-sm shadow-[0_8px_32px_rgba(0,0,0,0.3)] animate-float" style={{animationDelay: '2.5s'}}>
-                  <div className="p-3 h-full flex flex-col justify-between">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Latency</span>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-display font-bold text-white">12ms</span>
-                      <span className="text-[10px] text-indigo-400">p99</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-          </div>
+            <div aria-hidden="true" className="absolute -bottom-5 -left-5 -z-10 h-28 w-28 rounded-3xl bg-sunshine/80 rotate-6" />
+          </motion.div>
         </div>
-
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10">
-          <div className="w-6 h-10 rounded-full border border-accent/40 flex items-center justify-center">
-            <div className="w-1 h-2 bg-accent rounded-full animate-[bounce_1.5s_infinite]"/>
-          </div>
-          <span className="text-[10px] text-accent/60 font-semibold tracking-widest">Scroll</span>
-        </div>
+        <Ticker items={tickerItems} />
       </header>
 
-      {/* SECTION 02 — VALUE PROPOSITION */}
-      <section className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-20">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              Not Just Technology. A Better Way to
-              <br/><span className="text-gradient">Grow.</span>
-            </h2>
-            <p className="text-slate-600 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">
-              We partner with ambitious teams to establish a digital presence, automate repetitive operations and build
-              custom software that grows with the business.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.length > 0 ? (
-              services.map((card) => (
-                <div key={card.title} className="card p-8">
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 bg-muted text-muted-foreground">
-                    <span className="text-sm font-mono font-semibold">{card.icon ?? '◆'}</span>
-                  </div>
-                  <h3 className="font-semibold text-xl mb-3 tracking-tight">{card.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{card.summary}</p>
-                  <Link to={`/services/${card.slug || card.title.toLowerCase().replace(/\s+/g, '-')}`} className="text-[11px] font-mono font-semibold text-accent hover:text-indigo-600 transition uppercase tracking-wider inline-flex items-center gap-1 mt-4">
-                    Learn more<ArrowRight className="w-3 h-3"/>
-                  </Link>
-                </div>
-              ))
-            ) : (
-              <p className="text-muted-foreground text-center col-span-full">No published services available yet.</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 03 — SERVICES TEASER */}
-      <section className="py-20 lg:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              Technology Solutions Designed Around Your
-              <br/><span className="text-gradient">Business.</span>
-            </h2>
-          </div>
-          <div className="flex justify-center">
-            <Link to="/services" className="btn-secondary px-10 py-3">Explore All Services</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 04 — FEATURED PROJECTS */}
-      <section className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(98,91,255,0.06),transparent_40%)]"/>
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16">
-            <div>
-              <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-3">
-                Real Projects. Practical Solutions. Digital Impact.
-              </h2>
-              <p className="text-slate-600 text-lg">Published work across manufacturing, business management and automotive digital platforms.</p>
-            </div>
-            <Link to="/portfolio" className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:text-indigo-600 transition">
-              View all projects<ArrowRight className="w-3 h-3"/>
+      {/* SERVICES — bento */}
+      <section className="mx-auto max-w-7xl px-6 py-24 lg:py-32">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <SectionHead eyebrow="What we do" title="Not just technology. A better way to" accent="grow." />
+          <Reveal delay={0.1}>
+            <Link to="/services" className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+              All services <ArrowUpRight className="h-4 w-4" />
             </Link>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {projects.length > 0 ? (
-              projects.map((p) => (
-                <div key={p.slug} className="card p-7 group">
-                  <div className="relative h-40 rounded-xl overflow-hidden border border-border mb-5 group-hover:border-accent/50 transition-colors">
-                    <img
-                      src={p.media?.[0] ?? `/projects/${p.slug}/screenshot.png`}
-                      alt={`${p.title} screenshot`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-[10px] font-mono font-semibold text-accent uppercase tracking-wider">{p.category}</span>
-                    {p.project_url && p.project_url !== '#' ? (
-                      <a href={p.project_url} target="_blank" rel="noopener noreferrer" className="ml-auto text-[10px] font-mono font-semibold text-accent hover:text-indigo-600 transition inline-flex items-center gap-1">
-                        Live site<ArrowUpRight className="w-2.5 h-2.5 ml-0.5"/>
-                      </a>
-                    ) : null}
-                  </div>
-                  <h3 className="font-semibold text-xl text-foreground mb-3 tracking-tight">{p.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-6">{p.summary ?? ''}</p>
-                  <Link to={`/portfolio/${p.slug}`} className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:text-indigo-600 transition">
-                    Case study<ArrowRight className="w-3 h-3"/>
-                  </Link>
-                </div>
-              ))
-            ) : (
-              <p className="text-muted-foreground text-center col-span-full">No published projects available yet.</p>
-            )}
-          </div>
+          </Reveal>
         </div>
-      </section>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
+          We partner with ambitious teams to establish a digital presence, automate repetitive operations and build
+          custom software that grows with the business.
+        </p>
 
-      {/* SECTION 05 — WHY CHOOSE US */}
-      <section className="py-20 lg:py-28 relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(53,215,232,0.05),transparent_40%)]"/>
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              Your Vision. Our Engineering. One Powerful Outcome.
-            </h2>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { title: 'Business-First Thinking', desc: 'Every solution starts with your business challenge, not the tech stack.' },
-              { title: 'Tailored Technology Solutions', desc: 'Custom-built software shaped around your workflows, not off-the-shelf compromises.' },
-              { title: 'Modern Development Practices', desc: 'React, TypeScript, Node.js and PostgreSQL with CI-backed delivery.' },
-              { title: 'Scalable Architecture', desc: 'Systems designed to grow with your users, data and traffic.' },
-              { title: 'User-Centered Design', desc: 'Interfaces built for real people, with usability and accessibility from day one.' },
-              { title: 'Reliable Technical Support', desc: 'Ongoing maintenance and support after launch, not a handoff and goodbye.' },
-            ].map(({ title, desc }) => (
-              <div key={title} className="card p-8">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-5 bg-accent/10 text-accent">
-                  <span className="text-sm font-mono font-semibold">◆</span>
-                </div>
-                <h3 className="font-semibold text-lg text-foreground mb-3 tracking-tight">{title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
-              </div>
+        {services.length > 0 ? (
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map((card: any, i: number) => (
+              <Reveal key={card.title} delay={(i % 4) * 0.08} className={i === 0 ? 'sm:col-span-2 lg:row-span-1' : ''}>
+                <Link
+                  to={`/services/${card.slug || card.title.toLowerCase().replace(/\s+/g, '-')}`}
+                  className={`group flex h-full flex-col rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt ${
+                    i === 0 ? 'border-ink bg-ink text-white shadow-[0_30px_70px_rgba(5,11,20,0.35)]' : 'border-ink/10 bg-white text-ink hover:border-ink/30 hover:shadow-[0_24px_50px_rgba(5,11,20,0.12)]'
+                  }`}
+                >
+                  <span className={`font-mono text-xs font-bold ${i === 0 ? 'text-volt' : 'text-ink/40'}`}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className={`mt-6 flex h-12 w-12 items-center justify-center rounded-2xl ${i === 0 ? 'bg-volt text-ink' : 'bg-ink/[0.06] text-ink'}`}>
+                    <ServiceIcon icon={card.icon} />
+                  </span>
+                  <h3 className="mt-6 font-display text-xl font-bold tracking-tight">{card.title}</h3>
+                  <p className={`mt-3 text-sm leading-relaxed ${i === 0 ? 'text-white/60' : 'text-slate-600'}`}>{card.summary}</p>
+                  <span className={`mt-auto inline-flex items-center gap-1 pt-6 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] ${i === 0 ? 'text-volt' : 'text-ink'}`}>
+                    Learn more <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </Reveal>
             ))}
           </div>
-        </div>
+        ) : (
+          <p className="mt-14 rounded-3xl border border-dashed border-ink/20 p-10 text-center text-slate-500" role="status">No published services available yet.</p>
+        )}
       </section>
 
-      {/* SECTION 06 — DEVELOPMENT PROCESS */}
-      <section className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              From First Conversation to Final Launch.
-            </h2>
+      {/* PROJECTS — dark editorial */}
+      <section className="bg-ink py-24 text-white lg:py-32">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-wrap items-end justify-between gap-8">
+            <SectionHead dark eyebrow="Selected work" title="Real projects. Practical solutions." accent="Impact." />
+            <Reveal delay={0.1}>
+              <Link to="/portfolio" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition hover:border-volt hover:text-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+                View all projects <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Reveal>
           </div>
-          <div className="relative">
-            <div className="absolute left-1/2 top-0 bottom-0 w-px bg-border hidden lg:block"/>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
-                { step: '01', title: 'Discover', desc: 'We learn your business, goals and constraints.' },
-                { step: '02', title: 'Strategize', desc: 'A plan shaped around your timeline and budget.' },
-                { step: '03', title: 'Design', desc: 'Interfaces and architecture before a line of code.' },
-                { step: '04', title: 'Develop', desc: 'Clean, tested code built for your stack.' },
-                { step: '05', title: 'Launch', desc: 'Deployed, verified and handed over with documentation.' },
-                { step: '06', title: 'Evolve', desc: 'Support, metrics and iteration after launch.' },
-              ].map(({ step, title, desc }) => (
-                <div key={step} className="card p-7 relative">
-                  <div className="w-8 h-8 rounded-full bg-accent text-on-accent flex items-center justify-center text-sm font-bold mb-4">{step}</div>
-                  <h3 className="font-semibold text-lg text-foreground mb-2 tracking-tight">{title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
-                </div>
+          <p className="mt-6 max-w-2xl text-lg text-white/55">Published work across manufacturing, business management and automotive digital platforms.</p>
+
+          {projects.length > 0 ? (
+            <div className="mt-14 grid gap-5 md:grid-cols-3">
+              {projects.map((p: any, i: number) => (
+                <Reveal key={p.slug} delay={i * 0.08}>
+                  <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/12 bg-white/[0.05] transition-all duration-300 hover:-translate-y-1.5 hover:border-volt/50">
+                    <div className="relative h-48 overflow-hidden bg-white/5">
+                      <img
+                        src={p.media?.[0] ?? `/projects/${p.slug}/screenshot.png`}
+                        alt={`${p.title} screenshot`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                      />
+                      <span className="absolute left-4 top-4 rounded-full bg-volt px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink">{p.category}</span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-7">
+                      <h3 className="font-display text-xl font-bold tracking-tight">{p.title}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-white/55">{p.summary ?? ''}</p>
+                      <div className="mt-auto flex items-center justify-between pt-6">
+                        <Link to={`/portfolio/${p.slug}`} className="inline-flex items-center gap-1 text-sm font-semibold text-volt hover:text-white">
+                          Case study <ArrowRight className="h-4 w-4" />
+                        </Link>
+                        {p.project_url && p.project_url !== '#' ? (
+                          <a href={p.project_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/60 hover:text-volt">
+                            Live site <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
               ))}
             </div>
-          </div>
+          ) : (
+            <p className="mt-14 rounded-3xl border border-dashed border-white/20 p-10 text-center text-white/50" role="status">No published projects available yet.</p>
+          )}
         </div>
       </section>
 
-      {/* SECTION 07 — TECHNOLOGY STACK */}
-      <section className="py-20 lg:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              Built With Modern Technologies.
-            </h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { title: 'Frontend', items: ['React 19', 'TypeScript', 'Tailwind CSS', 'React Router'] },
-              { title: 'Backend', items: ['Node.js', 'Express', 'REST APIs'] },
-              { title: 'Database', items: ['PostgreSQL', 'Supabase', 'Row Level Security'] },
-              { title: 'AI & Automation', items: ['AI assistants', 'Workflow automation', 'Intelligent integrations'] },
-              { title: 'Infrastructure', items: ['Cloud hosting', 'CI/CD', 'Performance optimization'] },
-              { title: 'Design', items: ['Design systems', 'Product interface', 'Accessibility'] },
-            ].map(({ title, items }) => (
-              <div key={title} className="card p-6">
-                <h3 className="font-semibold text-lg text-foreground mb-4 tracking-tight">{title}</h3>
-                <ul className="text-sm text-muted-foreground space-y-2">
-                  {items.map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 bg-accent/20 rounded-full"/>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 08 — INDUSTRIES */}
-      <section className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              Technology Across Different Business Worlds.
-            </h2>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              'Manufacturing',
-              'Automotive',
-              'Retail & E-commerce',
-              'Education',
-              'Professional Services',
-              'Small & Medium Businesses',
-              'Startups',
-            ].map((industry) => (
-              <div key={industry} className="card p-6">
-                <h3 className="font-semibold text-lg text-foreground mb-3 tracking-tight">{industry}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Digital solutions tailored to the operating context of {industry.toLowerCase()}.
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 09 — BLOG & INSIGHTS */}
-      <section className="py-20 lg:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              Insights for a Smarter Digital Future.
-            </h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {posts.length > 0 ? (
-              posts.slice(0, 3).map((p) => (
-                <div key={p.slug} className="card p-7">
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-[10px] font-mono font-semibold text-accent uppercase tracking-wider">{p.category_id ? 'Insights' : 'Articles'}</span>
-                  </div>
-                  <h3 className="font-semibold text-xl text-foreground mb-3 tracking-tight">{p.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-6">{p.excerpt ?? ''}</p>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-                    <span>{new Date(p.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · 5 min read</span>
-                    <Link to={`/blog/${p.slug}`} className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:text-indigo-600 transition">
-                      Read article<ArrowRight className="w-3 h-3 ml-0.5"/>
-                    </Link>
-                  </div>
+      {/* WHY US — bento with one dark anchor cell */}
+      <section className="mx-auto max-w-7xl px-6 py-24 lg:py-32">
+        <SectionHead eyebrow="Why Kallazhagar" title="Your vision. Our engineering." accent="One outcome." />
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {whyUs.map((item, i) => (
+            <Reveal key={item.title} delay={(i % 3) * 0.08}>
+              <div className={`h-full rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1 ${
+                i === 0
+                  ? 'flex flex-col justify-between border-ink bg-ink text-white'
+                  : 'border-ink/10 bg-white hover:border-ink/30 hover:shadow-[0_24px_50px_rgba(5,11,20,0.10)]'
+              }`}>
+                <span aria-hidden="true" className={`flex h-11 w-11 items-center justify-center rounded-2xl font-mono text-sm font-bold ${i === 0 ? 'bg-volt text-ink' : 'bg-ink/[0.06] text-ink'}`}>◆</span>
+                <div className="pt-8">
+                  <h3 className="font-display text-xl font-bold tracking-tight">{item.title}</h3>
+                  <p className={`mt-3 text-sm leading-relaxed ${i === 0 ? 'text-white/60' : 'text-slate-600'}`}>{item.desc}</p>
                 </div>
-              ))
-            ) : (
-              <p className="text-muted-foreground text-center col-span-full">No published articles available yet.</p>
-            )}
-          </div>
-          <div className="flex justify-center mt-12">
-            <Link to="/blog" className="btn-secondary px-10 py-3">Explore All Articles</Link>
-          </div>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* SECTION 10 — FAQ */}
-      <section className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-6">
-              Questions? Let's Make Things Clear.
-            </h2>
-          </div>
-          <div className="space-y-2">
-            {faqs.map((item) => (
-              <FaqItem key={item.q} q={item.q} a={item.a} />
+      <Ticker items={['React 19', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Supabase', 'Node.js', 'AI Automation']} reverse />
+
+      {/* PROCESS */}
+      <section className="mx-auto max-w-7xl px-6 py-24 lg:py-32">
+        <SectionHead eyebrow="How it works" title="From first conversation" accent="to launch, and beyond." />
+        <ol className="relative mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <span aria-hidden="true" className="absolute left-0 right-0 top-7 hidden h-px bg-ink/10 lg:block" />
+          {processSteps.map((s, i) => (
+            <Reveal key={s.step} delay={i * 0.07}>
+              <li className="relative">
+                <span className="relative z-10 font-display text-6xl font-extrabold tracking-tight text-ink/10">{s.step}</span>
+                <h3 className="-mt-3 font-display text-2xl font-bold tracking-tight text-ink">{s.title}</h3>
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-600">{s.desc}</p>
+                <span aria-hidden="true" className="mt-5 block h-1.5 w-10 rounded-full bg-volt" />
+              </li>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
+
+      {/* STACK */}
+      <section className="border-y border-ink/10 bg-white py-24 lg:py-28">
+        <div className="mx-auto max-w-7xl px-6">
+          <SectionHead center eyebrow="Technology stack" title="Built with modern" accent="technologies." />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {stackGroups.map((g, i) => (
+              <Reveal key={g.title} delay={(i % 3) * 0.08}>
+                <div className="h-full rounded-3xl border border-ink/10 bg-background p-7 transition hover:border-ink/30">
+                  <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-ink/60">{g.title}</h3>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {g.items.map((item) => (
+                      <li key={item} className="rounded-full border border-ink/15 bg-white px-3.5 py-1.5 text-sm font-medium text-ink">{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 11 — FINAL CTA */}
-      <section className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,#625BFF_0%,#071426_100%)] opacity-40"/>
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="relative rounded-[3rem] bg-[linear-gradient(135deg,#625BFF_0%,#071426_100%)] p-12 md:p-20 text-center overflow-hidden">
-            <div className="absolute inset-0 -z-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSJyZ2JhKDk4LDk4LDI1NSwwLjAyKSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0icmdiYSg5OCw5OCwyNTUsMCkiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+')] opacity-20 pointer-events-none"/>
-            <h2 className="font-display font-bold text-3xl md:text-4xl text-white tracking-tight mb-4">
-              Have an Idea? Let's Turn It Into Something Powerful.
-            </h2>
-            <p className="text-indigo-100 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">
-              Whether you're building your first website, modernizing your business operations or developing your next digital product, we're ready to help.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/contact" className="btn-primary flex items-center justify-center gap-2">
-                Start Your Project <ArrowRight className="w-4 h-4 ml-1"/>
+      {/* INDUSTRIES */}
+      <section className="mx-auto max-w-7xl px-6 py-24 lg:py-28">
+        <SectionHead eyebrow="Industries" title="Technology across different" accent="business worlds." />
+        <ul className="mt-12 flex flex-wrap gap-3">
+          {industries.map((industry, i) => (
+            <Reveal key={industry} delay={i * 0.05}>
+              <li className="group cursor-default rounded-full border border-ink/15 bg-white px-6 py-3.5 transition hover:border-ink hover:bg-ink hover:text-white">
+                <span className="font-display font-bold tracking-tight">{industry}</span>
+                <span className="mt-0.5 block text-xs text-slate-500 group-hover:text-white/60">Digital solutions tailored to {industry.toLowerCase()}.</span>
+              </li>
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+
+      {/* BLOG */}
+      <section className="border-t border-ink/10 bg-white py-24 lg:py-28">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-wrap items-end justify-between gap-8">
+            <SectionHead eyebrow="Insights" title="Insights for a smarter" accent="digital future." />
+            <Reveal delay={0.1}>
+              <Link to="/blog" className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+                Explore all articles <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href={`mailto:${contact.email || 'kallatech23@gmail.com'}`} className="btn-secondary flex items-center justify-center gap-2">
-                Talk to Our Team
+            </Reveal>
+          </div>
+          {posts.length > 0 ? (
+            <div className="mt-14 grid gap-5 md:grid-cols-3">
+              {posts.slice(0, 3).map((p: any, i: number) => (
+                <Reveal key={p.slug} delay={i * 0.08}>
+                  <article className="flex h-full flex-col rounded-3xl border border-ink/10 bg-background p-8 transition-all duration-300 hover:-translate-y-1.5 hover:border-ink/30 hover:shadow-[0_24px_50px_rgba(5,11,20,0.10)]">
+                    <span className="w-fit rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-volt">{p.category_id ? 'Insights' : 'Articles'}</span>
+                    <h3 className="mt-6 font-display text-xl font-bold leading-snug tracking-tight text-ink">{p.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{p.excerpt ?? ''}</p>
+                    <div className="mt-auto flex items-center justify-between pt-8">
+                      <span className="font-mono text-[11px] text-slate-500">{new Date(p.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · 5 min read</span>
+                      <Link to={`/blog/${p.slug}`} className="inline-flex items-center gap-1 text-sm font-semibold text-ink hover:text-ink/60">
+                        Read <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-14 rounded-3xl border border-dashed border-ink/20 p-10 text-center text-slate-500" role="status">No published articles available yet.</p>
+          )}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="mx-auto max-w-3xl px-6 py-24 lg:py-32">
+        <SectionHead center eyebrow="FAQ" title="Questions? Let&apos;s make" accent="things clear." />
+        <div className="mt-14">
+          {faqs.map((item, i) => (
+            <FaqItem key={item.q} q={item.q} a={item.a} index={i} />
+          ))}
+        </div>
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="px-6 pb-24 lg:pb-32">
+        <Reveal>
+          <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-ink px-8 py-16 text-center text-white sm:px-12 lg:py-24">
+            <div aria-hidden="true" className="absolute -top-32 left-1/2 h-80 w-[560px] -translate-x-1/2 rounded-full bg-volt/20 blur-[110px]" />
+            <p aria-hidden="true" className="relative mx-auto w-fit rotate-[-3deg] font-hand text-2xl text-volt">your idea goes here →</p>
+            <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
+              Have an idea? Let&apos;s turn it into something{' '}
+              <span className="font-serifit font-normal italic text-volt">powerful.</span>
+            </h2>
+            <p className="relative mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/60">
+              Whether you&apos;re building your first website, modernizing your business operations or developing your
+              next digital product, we&apos;re ready to help.
+            </p>
+            <div className="relative mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+              <Link to="/contact" className="btn-white">
+                Start your project <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href={`mailto:${contact.email || 'kallatech23@gmail.com'}`}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-4 text-base font-semibold text-white transition-all hover:-translate-y-0.5 hover:border-volt hover:text-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+              >
+                Talk to our team
               </a>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* SECTION 12 — FOOTER */}
       <Footer contact={contact} social={social} projects={projects} footerText={footerText} />
     </div>
   );
 }
 
-function FaqItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="card">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-6 py-4 text-left text-sm font-medium text-foreground hover:bg-muted transition"
-      >
-        {q}
-        <ChevronRight className={`w-4 h-4 text-accent transition-transform duration-300 ${open ? 'rotate-90' : ''}`}/>
-      </button>
-      {open && (
-        <div className="px-6 pb-4 text-muted-foreground text-sm leading-relaxed">
-          {a}
-        </div>
-      )}
-    </div>
-  );
-}

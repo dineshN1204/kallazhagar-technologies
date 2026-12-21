@@ -4,7 +4,7 @@
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: #fff;
+  background: #050b14;
 }
 
 /* Left brand panel — takes exactly the space the stage does not cover (100vw − shorter side) */
@@ -18,17 +18,29 @@
   align-items: flex-start;
   gap: 24px;
   padding: 56px 64px;
-  background: #faf9f6;
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  background:
+    radial-gradient(ellipse 70% 45% at 85% 8%, rgba(203, 251, 69, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 10% 95%, rgba(255, 206, 0, 0.07), transparent 55%),
+    #050b14;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   font-family: var(--font-sans);
-  color: var(--ink);
+  color: #fff;
 }
 .pitchCap {
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #cbfb45;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pitchCap::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: #cbfb45;
 }
 .pitchTitle {
   font-family: var(--font-display);
@@ -37,12 +49,20 @@
   letter-spacing: -0.025em;
   line-height: 1.08;
   margin: 0;
+  color: #fff;
+}
+.pitchTitleAccent {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #cbfb45;
 }
 .pitchText {
   max-width: 44ch;
   font-size: 16px;
   line-height: 1.7;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.62);
   margin: 0;
 }
 .pitchLinks {
@@ -54,43 +74,90 @@
 .pitchLinks a {
   font-size: 17px;
   font-weight: 500;
-  color: var(--ink);
+  color: #fff;
   text-decoration: none;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   min-width: 260px;
   transition: padding-left 0.2s ease, color 0.2s ease;
 }
 .pitchLinks a:hover {
   padding-left: 8px;
-  color: var(--muted);
+  color: #cbfb45;
+}
+.pitchLinks a:focus-visible {
+  outline: 2px solid #cbfb45;
+  outline-offset: 4px;
 }
 .pitchBack {
   margin-top: 16px;
   font-family: var(--font-mono);
   font-size: 13px;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.5);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 .pitchBack:hover {
-  color: var(--ink);
+  color: #cbfb45;
+}
+.pitchBack:focus-visible {
+  outline: 2px solid #cbfb45;
+  outline-offset: 4px;
 }
 
-/* Hide the panel when the window is narrow or nearly square (stage alone, exactly as before) */
-@media (max-width: 1024px), (max-aspect-ratio: 14/10) {
+/* Standalone back pill — only shown when the pitch panel is hidden (see media query below) */
+.backSite {
+  display: none;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 30;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(203, 251, 69, 0.45);
+  background: rgba(5, 11, 20, 0.55);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #cbfb45;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.backSite:hover {
+  background: #cbfb45;
+  color: #050b14;
+}
+.backSite:focus-visible {
+  outline: 2px solid #cbfb45;
+  outline-offset: 3px;
+}
+
+/* Compact pitch on narrower desktop widths so the panel fits beside the stage */
+@media (max-width: 1280px) {
   .pitch {
-    display: none;
+    padding: 44px 36px;
+  }
+  .pitchTitle {
+    font-size: clamp(28px, 3vw, 42px);
+  }
+  .pitchLinks a {
+    min-width: 0;
   }
 }
 
-/* Portrait phones: no pitch panel, so centre the stage; engine.ts scales it to the card's
-   content box instead of the whole 1080-square stage. */
-@media (max-width: 700px) and (orientation: portrait) {
-  .stage {
-    right: 50%;
-    margin-right: calc(var(--stage) / -2);
-    transform-origin: 50% 50%;
+/* Hide the panel when the window is narrow, nearly square, or too short for its content
+   (stage alone, centred — see the matching media query after .stage and engine.ts fit()). */
+@media (max-width: 768px), (max-aspect-ratio: 14/10), (max-height: 639px) {
+  .pitch {
+    display: none;
+  }
+  .backSite {
+    display: inline-flex;
   }
 }
 
@@ -107,9 +174,23 @@
   overflow: hidden;
   font-family: var(--font-sans);
   color: var(--ink);
-  background: var(--stage-glow);
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 38%, rgba(203, 251, 69, 0.13), transparent 55%),
+    radial-gradient(ellipse at 50% 40%, #182338 0%, #0a1220 58%, #050b14 100%);
   user-select: none;
   cursor: none;
+}
+
+/* Pitch hidden (narrow or near-square viewports): centre the stage instead of anchoring it
+   right, so no dead band is left where the pitch panel would have been; engine.ts scales it
+   to the card's content box in the same conditions. This block must stay AFTER the base
+   .stage rule above — same specificity, so source order decides the cascade. */
+@media (max-width: 768px), (max-aspect-ratio: 14/10), (max-height: 639px) {
+  .stage {
+    right: 50%;
+    margin-right: calc(var(--stage) / -2);
+    transform-origin: 50% 50%;
+  }
 }
 .scene {
   position: absolute;
@@ -320,6 +401,7 @@
   background: var(--card);
   border: 1px solid var(--card-rim);
   padding: var(--card-pad);
+  box-shadow: 0 44px 110px rgba(0, 0, 0, 0.5), 0 6px 22px rgba(0, 0, 0, 0.35);
 }
 .cap {
   font-family: var(--font-mono);
@@ -355,8 +437,9 @@
   top: 212px;
 }
 .field.focused {
-  border-color: var(--ink);
+  border-color: #84cc16;
   background: var(--white);
+  box-shadow: 0 0 0 3px rgba(203, 251, 69, 0.35);
 }
 .label {
   width: var(--label-w);
@@ -420,8 +503,9 @@
   top: 288px;
   height: var(--field-h);
   border-radius: calc(var(--field-h) / 2);
-  background: var(--button);
-  color: var(--white);
+  background: #cbfb45;
+  color: #050b14;
+  box-shadow: 0 12px 30px rgba(203, 251, 69, 0.28);
   font-size: var(--field-size);
   font-weight: 500;
   display: flex;
@@ -440,8 +524,8 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-top-color: var(--white);
+  border: 2px solid rgba(5, 11, 20, 0.22);
+  border-top-color: #050b14;
 }
 
 .eyeToggle {

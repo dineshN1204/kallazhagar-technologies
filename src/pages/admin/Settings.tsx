@@ -90,8 +90,8 @@ export default function Settings() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent"></div>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-ink/10 border-t-lime-600"></div>
       </div>
     );
   }
@@ -101,8 +101,9 @@ export default function Settings() {
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-display font-bold text-navy mb-2">Site Settings</h1>
-            <p className="text-slate-600">Manage public contact details, social links and footer text. No secrets are stored here.</p>
+            <p className="eyebrow text-ink/50"><span className="h-px w-8 bg-ink" aria-hidden="true" /> Admin — Settings</p>
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink">Site Settings</h1>
+            <p className="mt-2 text-slate-600">Manage public contact details, social links and footer text. No secrets are stored here.</p>
           </div>
           <Link to="/admin" className="btn-secondary">← Back to Dashboard</Link>
         </div>
@@ -118,9 +119,9 @@ export default function Settings() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-2xl border border-slate-200">
+        <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 sm:p-8 rounded-3xl border border-ink/10 shadow-[0_24px_60px_rgba(5,11,20,0.06)]">
             <fieldset>
-              <legend className="text-lg font-semibold text-navy mb-6">Contact Details</legend>
+              <legend className="font-display text-xl font-bold tracking-tight text-ink mb-6">Contact Details</legend>
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="email" className="input-label">Email</label>
@@ -174,7 +175,7 @@ export default function Settings() {
             </fieldset>
 
             <fieldset>
-              <legend className="text-lg font-semibold text-navy mb-6">Social Links</legend>
+              <legend className="font-display text-xl font-bold tracking-tight text-ink mb-6">Social Links</legend>
               <div className="grid md:grid-cols-3 gap-6">
                 <div>
                   <label htmlFor="linkedin" className="input-label">LinkedIn</label>
@@ -216,7 +217,7 @@ export default function Settings() {
             </fieldset>
 
             <fieldset>
-              <legend className="text-lg font-semibold text-navy mb-6">Footer</legend>
+              <legend className="font-display text-xl font-bold tracking-tight text-ink mb-6">Footer</legend>
               <div>
                 <label htmlFor="footer_text" className="input-label">Footer Copyright Text</label>
                 <input

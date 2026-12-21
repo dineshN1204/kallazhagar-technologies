@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createClient } from '@/lib/supabase/client';
+import { ArrowRight, Briefcase, FileText, Inbox, Layers } from 'lucide-react';
 
 const STATUSES = [
   'new',
@@ -67,17 +68,25 @@ export default function Overview() {
     })();
   }, []);
 
-  if (loading) return <p className="text-slate-500">Loading…</p>;
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-28" aria-label="Loading overview">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-ink/10 border-t-lime-600" />
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Loading…</p>
+      </div>
+    );
+  }
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-50 p-6">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-display font-bold text-navy mb-6">Admin Overview</h1>
-          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+      <section className="px-6 py-12">
+        <div className="mx-auto max-w-7xl">
+          <p className="eyebrow text-ink/50"><span className="h-px w-8 bg-ink" aria-hidden="true" /> Admin</p>
+          <h1 className="mb-6 mt-4 font-display text-4xl font-bold tracking-tight text-ink">Admin Overview</h1>
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700" role="alert">
             {error}
           </div>
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -106,195 +115,195 @@ export default function Overview() {
   const sourceRows = Object.entries(lead_sources)
     .map(([source, count]) => ({ source, count: Number(count) }))
     .sort((a, b) => b.count - a.count);
+  const maxSourceCount = sourceRows.reduce((max, r) => Math.max(max, r.count), 0);
+
+  const statCards = [
+    { label: 'New Enquiries', value: enquiries_total, sub: null as string | null, href: '/admin/enquiries' as string | null, icon: Inbox },
+    { label: 'Services', value: content_counts.services?.total ?? 0, sub: `${content_counts.services?.published ?? 0} published · ${content_counts.services?.draft ?? 0} draft`, href: null, icon: Layers },
+    { label: 'Portfolio Projects', value: content_counts.projects?.total ?? 0, sub: `${content_counts.projects?.published ?? 0} published · ${content_counts.projects?.draft ?? 0} draft`, href: null, icon: Briefcase },
+    { label: 'Blog Posts', value: content_counts.posts?.total ?? 0, sub: `${content_counts.posts?.published ?? 0} published · ${content_counts.posts?.draft ?? 0} draft`, href: null, icon: FileText },
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <section className="py-12 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-8">
-            <div>
-              <h1 className="text-3xl font-display font-bold text-navy mb-1">Admin Overview</h1>
-              <p className="text-xs text-slate-500">
-                Metrics cover {timeRange}. Counts reflect live database rows; activity lists the most recent administrator actions.
-              </p>
-            </div>
-            <Link to="/admin/enquiries" className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-lg text-sm font-medium transition">
-              Manage Enquiries
-            </Link>
+    <section className="px-6 py-10 lg:py-12">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow text-ink/50"><span className="h-px w-8 bg-ink" aria-hidden="true" /> Admin — Overview</p>
+            <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ink md:text-5xl">
+              Admin overview, <span className="font-serifit font-normal italic text-lime-700">at a glance.</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-500">
+              Metrics cover {timeRange}. Counts reflect live database rows; activity lists the most recent administrator actions.
+            </p>
           </div>
+          <Link to="/admin/enquiries" className="btn-primary shrink-0">
+            Manage Enquiries <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
 
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>
-          )}
+        {error && (
+          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700" role="alert">{error}</div>
+        )}
 
-          {/* Stat cards */}
-          <div className="grid md:grid-cols-4 gap-6 mb-10">
-            <div className="p-6 rounded-2xl bg-white border border-slate-200">
-              <p className="text-sm text-slate-500 mb-2">New Enquiries</p>
-              <Link to="/admin/enquiries" className="text-3xl font-display font-bold text-navy hover:text-indigo-600 transition block">
-                {enquiries_total}
-              </Link>
-            </div>
-            <div className="p-6 rounded-2xl bg-white border border-slate-200">
-              <p className="text-sm text-slate-500 mb-2">Services</p>
-              <div className="text-3xl font-display font-bold text-navy">
-                {content_counts.services?.total ?? 0}
+        {/* Stat cards */}
+        <div className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {statCards.map((card) => (
+            <div key={card.label} className="rounded-3xl border border-ink/10 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_rgba(5,11,20,0.10)]">
+              <div className="flex items-center justify-between">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{card.label}</p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-volt text-ink">
+                  <card.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                </span>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                {content_counts.services?.published ?? 0} published · {content_counts.services?.draft ?? 0} draft
-              </p>
-            </div>
-            <div className="p-6 rounded-2xl bg-white border border-slate-200">
-              <p className="text-sm text-slate-500 mb-2">Portfolio Projects</p>
-              <div className="text-3xl font-display font-bold text-navy">
-                {content_counts.projects?.total ?? 0}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                {content_counts.projects?.published ?? 0} published · {content_counts.projects?.draft ?? 0} draft
-              </p>
-            </div>
-            <div className="p-6 rounded-2xl bg-white border border-slate-200">
-              <p className="text-sm text-slate-500 mb-2">Blog Posts</p>
-              <div className="text-3xl font-display font-bold text-navy">
-                {content_counts.posts?.total ?? 0}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                {content_counts.posts?.published ?? 0} published · {content_counts.posts?.draft ?? 0} draft
-              </p>
-            </div>
-          </div>
-
-          {/* Enquiry status distribution */}
-          <div className="mb-10">
-            <h2 className="text-lg font-bold text-navy mb-4">Enquiry Status Distribution</h2>
-            <div className="grid sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3 gap-3">
-              {statusRows.length === 0 || statusRows.every((r) => r.count === 0) ? (
-                <p className="col-span-full text-slate-500 text-sm">No enquiries recorded.</p>
+              {card.href ? (
+                <Link to={card.href} className="mt-4 block font-display text-4xl font-extrabold tracking-tight text-ink transition hover:text-lime-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+                  {card.value}
+                </Link>
               ) : (
-                statusRows.map((r) => (
-                  <div key={r.label} className="p-3 rounded-xl border flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className={`text-xs font-medium ${r.color}`}>{r.label}</span>
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'currentColor' }} />
-                    </div>
-                    <span className="text-lg font-bold text-navy">{r.count}</span>
-                  </div>
-                ))
+                <p className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink">{card.value}</p>
               )}
+              {card.sub ? <p className="mt-2 text-xs text-slate-500">{card.sub}</p> : <p className="mt-2 font-hand text-lg leading-none text-lime-700">tap to view ↓</p>}
             </div>
-          </div>
+          ))}
+        </div>
 
-          {/* Recent submissions */}
-          <div className="mb-10">
-            <h2 className="text-lg font-bold text-navy mb-3 flex items-center gap-2">
-              Recent Submissions
-              <Link to="/admin/enquiries" className="text-xs border border-slate-300 text-slate-700 px-3 py-1 rounded hover:bg-slate-50 transition ml-auto">
-                View all
-              </Link>
-            </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse border border-slate-200 bg-white rounded-xl">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200">
-                    <th className="px-4 py-3 text-xs font-medium text-slate-500 uppercase">Name</th>
-                    <th className="px-4 py-3 text-xs font-medium text-slate-500 uppercase">Email</th>
-                    <th className="px-4 py-3 text-xs font-medium text-slate-500 uppercase">Service</th>
-                    <th className="px-4 py-3 text-xs font-medium text-slate-500 uppercase">Status</th>
-                    <th className="px-4 py-3 text-xs font-medium text-slate-500 uppercase">Received</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recent_submissions.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                        No enquiries yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    recent_submissions.map((e: any) => (
-                      <tr key={e.id} className="border-b border-slate-100 hover:bg-slate-50 transition">
-                        <td className="px-4 py-3 text-sm font-medium text-slate-900">{e.name}</td>
-                        <td className="px-4 py-3 text-sm text-slate-600">{e.email}</td>
-                        <td className="px-4 py-3 text-sm text-slate-600">{e.service ?? '—'}</td>
-                        <td className="px-4 py-3 text-sm">
-                          <span className={`px-2 py-0.5 rounded text-xs font-medium border ${STATUS_COLOR[e.status] ?? 'border-slate-200 text-slate-600'}`}>
-                            {e.status.charAt(0).toUpperCase() + e.status.slice(1)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-sm text-slate-500">
-                          {new Date(e.created_at).toLocaleDateString()}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Lead sources */}
-          <div className="mb-10">
-            <h2 className="text-lg font-bold text-navy mb-4">Lead Sources</h2>
-            <div className="grid sm:grid-cols-3 gap-3">
-              {sourceRows.length === 0 ? (
-                <p className="col-span-full text-slate-500 text-sm">No lead sources recorded.</p>
-              ) : (
-                sourceRows.map(({ source, count }) => (
-                  <div key={source} className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
-                    <span className="text-sm text-slate-600">{source.charAt(0).toUpperCase() + source.slice(1)}</span>
-                    <span className="text-sm font-bold text-navy">{count}</span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* Published / draft content */}
-          <div className="mb-10">
-            <h2 className="text-lg font-bold text-navy mb-4">Content by Publication State</h2>
-            <div className="grid sm:grid-cols-3 gap-3">
-              {contentRows.map(({ label, data, href }) => (
-                <div key={label} className="p-3 rounded-xl border border-slate-200 bg-white">
-                  <div className="flex items-center justify-between mb-2">
-                    <Link to={href} className="text-sm font-medium text-slate-700 hover:text-indigo-600 transition">
-                      {label}
-                    </Link>
-                    <span className="text-xs font-bold text-navy">{data.total}</span>
-                  </div>
-                  <div className="flex gap-1 text-xs">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium text-green-600 border-green-200 bg-green-50`}>
-                      ✓ {data.published} published
-                    </span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 border-slate-200 bg-slate-50`}>
-                      {data.draft} draft
-                    </span>
-                  </div>
+        {/* Enquiry status distribution */}
+        <section aria-labelledby="status-heading" className="mb-10 rounded-3xl border border-ink/10 bg-white p-6 lg:p-7">
+          <h2 id="status-heading" className="font-display text-xl font-bold tracking-tight text-ink">Enquiry Status Distribution</h2>
+          {statusRows.length === 0 || statusRows.every((r) => r.count === 0) ? (
+            <p className="mt-4 text-sm text-slate-500" role="status">No enquiries recorded.</p>
+          ) : (
+            <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {statusRows.map((r) => (
+                <div key={r.label} className={`flex items-center justify-between rounded-full border py-2.5 pl-4 pr-5 ${r.color}`}>
+                  <span className="flex items-center gap-2 text-xs font-semibold">
+                    {r.label}
+                    <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
+                  </span>
+                  <span className="font-display text-lg font-extrabold text-ink">{r.count}</span>
                 </div>
               ))}
             </div>
-          </div>
+          )}
+        </section>
 
-          {/* Recent administrator activity */}
-          <div className="mb-10">
-            <h2 className="text-lg font-bold text-navy mb-4">Recent Administrator Activity</h2>
-            <div className="space-y-2">
-              {recent_activity.length === 0 ? (
-                <p className="text-slate-500 text-sm">No administrator activity recorded.</p>
-              ) : (
-                recent_activity.map((a: any, i: number) => (
-                  <div key={i} className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-slate-900">{a.action}</p>
-                      <p className="text-xs text-slate-500">{a.target_type} {a.target_id ?? ''}{a.summary ? ` — ${a.summary}` : ''}</p>
-                    </div>
-                    <span className="text-xs text-slate-500">{new Date(a.created_at).toLocaleDateString()}</span>
-                  </div>
-                ))
-              )}
-            </div>
+        {/* Recent submissions */}
+        <section aria-labelledby="recent-heading" className="mb-10 overflow-hidden rounded-3xl border border-ink/10 bg-white">
+          <div className="flex items-center justify-between gap-4 px-6 pb-4 pt-6 lg:px-7">
+            <h2 id="recent-heading" className="font-display text-xl font-bold tracking-tight text-ink">Recent Submissions</h2>
+            <Link to="/admin/enquiries" className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-xs font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+              View all <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-        </div>
-      </section>
-    </div>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="bg-ink text-white">
+                  <th scope="col" className="px-6 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">Name</th>
+                  <th scope="col" className="px-4 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">Email</th>
+                  <th scope="col" className="px-4 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">Service</th>
+                  <th scope="col" className="px-4 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">Status</th>
+                  <th scope="col" className="px-6 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">Received</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent_submissions.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">
+                      No enquiries yet.
+                    </td>
+                  </tr>
+                ) : (
+                  recent_submissions.map((e: any) => (
+                    <tr key={e.id} className="border-b border-ink/[0.06] transition last:border-b-0 hover:bg-volt/[0.07]">
+                      <td className="px-6 py-3.5 text-sm font-semibold text-ink">{e.name}</td>
+                      <td className="px-4 py-3.5 text-sm text-slate-600">{e.email}</td>
+                      <td className="px-4 py-3.5 text-sm text-slate-600">{e.service ?? '—'}</td>
+                      <td className="px-4 py-3.5 text-sm">
+                        <span className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${STATUS_COLOR[e.status] ?? 'border-slate-200 text-slate-600'}`}>
+                          {e.status.charAt(0).toUpperCase() + e.status.slice(1)}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-3.5 text-sm text-slate-500">
+                        {new Date(e.created_at).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Lead sources */}
+        <section aria-labelledby="sources-heading" className="mb-10 rounded-3xl border border-ink/10 bg-white p-6 lg:p-7">
+          <h2 id="sources-heading" className="font-display text-xl font-bold tracking-tight text-ink">Lead Sources</h2>
+          {sourceRows.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500" role="status">No lead sources recorded.</p>
+          ) : (
+            <ul className="mt-5 space-y-3.5">
+              {sourceRows.map(({ source, count }) => (
+                <li key={source} className="flex items-center gap-4">
+                  <span className="w-32 shrink-0 truncate text-sm font-medium text-slate-700">{source.charAt(0).toUpperCase() + source.slice(1)}</span>
+                  <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/[0.06]" aria-hidden="true">
+                    <span className="block h-full rounded-full bg-volt" style={{ width: `${maxSourceCount > 0 ? Math.max(6, Math.round((count / maxSourceCount) * 100)) : 0}%` }} />
+                  </span>
+                  <span className="w-10 shrink-0 text-right font-display text-base font-extrabold text-ink">{count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* Published / draft content */}
+        <section aria-labelledby="content-heading" className="mb-10">
+          <h2 id="content-heading" className="mb-5 font-display text-xl font-bold tracking-tight text-ink">Content by Publication State</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {contentRows.map(({ label, data, href }) => (
+              <div key={label} className="rounded-3xl border border-ink/10 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(5,11,20,0.08)]">
+                <div className="flex items-start justify-between gap-3">
+                  <Link to={href} className="font-display text-base font-bold tracking-tight text-ink transition hover:text-lime-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+                    {label}
+                  </Link>
+                  <span className="font-display text-2xl font-extrabold text-ink">{data.total}</span>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                  <span className="rounded-full border border-green-200 bg-green-50 px-3 py-1 font-medium text-green-700">
+                    ✓ {data.published} published
+                  </span>
+                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-600">
+                    {data.draft} draft
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Recent administrator activity */}
+        <section aria-labelledby="activity-heading" className="rounded-3xl border border-ink/10 bg-white p-6 lg:p-7">
+          <h2 id="activity-heading" className="font-display text-xl font-bold tracking-tight text-ink">Recent Administrator Activity</h2>
+          {recent_activity.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500" role="status">No administrator activity recorded.</p>
+          ) : (
+            <ul className="mt-5 divide-y divide-ink/[0.06]">
+              {recent_activity.map((a: any, i: number) => (
+                <li key={i} className="flex items-center justify-between gap-4 py-3.5">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span aria-hidden="true" className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-volt ring-4 ring-volt/20" />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">{a.action}</p>
+                      <p className="truncate text-xs text-slate-500">{a.target_type} {a.target_id ?? ''}{a.summary ? ` — ${a.summary}` : ''}</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-slate-500">{new Date(a.created_at).toLocaleDateString()}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </section>
   );
 }

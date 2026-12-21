@@ -33,16 +33,18 @@ function AdminLayout() {
   // Role check in flight — show a spinner instead of bouncing back to login.
   if (!roleLoaded) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent" />
+      <div className="min-h-screen bg-ink flex items-center justify-center" aria-label="Loading admin">
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-white/15 border-t-volt" />
       </div>
     );
   }
   if (!isAdmin()) return <Navigate to="/auth/login" replace />;
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-ink md:flex-row">
       <AdminNav />
-      <main className="pt-4"><Outlet /></main>
+      <div className="min-w-0 flex-1">
+        <main className="pt-4"><Outlet /></main>
+      </div>
     </div>
   );
 }

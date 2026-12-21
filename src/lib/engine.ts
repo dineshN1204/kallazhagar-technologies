@@ -31,13 +31,15 @@ export function createEngine(stage: HTMLElement, scene: HTMLElement, parts: Part
   window.__LOOP = DUR;
 
   /* Scales the stage to the window's shorter side (a 1080² square flush right when wide), in every mode.
-     Portrait phone-sized viewports hide the left pitch panel, so instead the stage is centred (media
-     query in PipLogin.module.css) and scaled to the card's content box — after the scene's 1.18 zoom
-     Pip + card span ~802 × ~670 px — so the card fills the screen without clipping. */
+     Viewports that hide the left pitch panel (width <= 768px, aspect <= 14/10, or height < 640px —
+     mirroring the media queries in PipLogin.module.css) instead centre the stage and scale it to
+     the card's content box — after the scene's 1.18 zoom Pip + card span ~802 × ~670 px — so the
+     card fills the screen without clipping and without a dead band on the left. */
   const fit = () => {
+    const pitchHidden = innerWidth <= 768 || innerWidth / innerHeight <= 1.4 || innerHeight < 640;
     const k =
-      innerWidth <= 700 && innerWidth < innerHeight
-        ? Math.min(1, innerWidth / 860, innerHeight / 730)
+      pitchHidden
+        ? Math.min(1, innerWidth / 860, innerHeight / 770)
         : Math.min(innerWidth, innerHeight) / SIZE;
     // at 1 no transform at all: a scale(1) would make the stage its own layer and dither its glow differently
     stage.style.transform = k === 1 ? "" : `scale(${k})`;

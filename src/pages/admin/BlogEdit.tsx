@@ -150,8 +150,8 @@ export default function BlogEdit() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent"></div>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-ink/10 border-t-lime-600"></div>
       </div>
     );
   }
@@ -161,10 +161,11 @@ export default function BlogEdit() {
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-display font-bold text-navy mb-2">
+            <p className="eyebrow text-ink/50"><span className="h-px w-8 bg-ink" aria-hidden="true" /> Admin — Content</p>
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink">
               {isNew ? 'Create New Article' : 'Edit Article'}
             </h1>
-            <p className="text-slate-600">
+            <p className="mt-2 text-slate-600">
               {isNew
                 ? 'Write and publish a new blog article'
                 : 'Update article content and publishing status'}
@@ -181,10 +182,10 @@ export default function BlogEdit() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-8 bg-white p-8 rounded-2xl border border-slate-200">
+        <form onSubmit={handleSubmit} className="space-y-8 bg-white p-6 sm:p-8 rounded-3xl border border-ink/10 shadow-[0_24px_60px_rgba(5,11,20,0.06)]">
             {/* Basic Info */}
             <fieldset>
-              <legend className="text-lg font-semibold text-navy mb-6">Basic Information</legend>
+              <legend className="font-display text-xl font-bold tracking-tight text-ink mb-6">Basic Information</legend>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="title" className="input-label">Title *</label>
@@ -239,7 +240,7 @@ export default function BlogEdit() {
                         name="published"
                         checked={form.published}
                         onChange={handleBooleanChange}
-                        className="w-4 h-4 rounded border-border text-accent focus:ring-ring"
+                        className="h-4 w-4 rounded border-ink/25 accent-lime-600 focus:ring-volt"
                       />
                       <span className="text-sm font-medium text-slate-700">Published</span>
                     </label>
@@ -251,7 +252,7 @@ export default function BlogEdit() {
                         name="featured"
                         checked={form.featured}
                         onChange={handleBooleanChange}
-                        className="w-4 h-4 rounded border-border text-accent focus:ring-ring"
+                        className="h-4 w-4 rounded border-ink/25 accent-lime-600 focus:ring-volt"
                       />
                       <span className="text-sm font-medium text-slate-700">Featured</span>
                     </label>
@@ -262,7 +263,7 @@ export default function BlogEdit() {
 
             {/* Content */}
             <fieldset>
-              <legend className="text-lg font-semibold text-navy mb-6">Article Content</legend>
+              <legend className="font-display text-xl font-bold tracking-tight text-ink mb-6">Article Content</legend>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="excerpt" className="input-label">Excerpt</label>
@@ -294,7 +295,7 @@ export default function BlogEdit() {
 
             {/* Featured Image */}
             <fieldset>
-              <legend className="text-lg font-semibold text-navy mb-6">Featured Image</legend>
+              <legend className="font-display text-xl font-bold tracking-tight text-ink mb-6">Featured Image</legend>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="featured_image" className="input-label">Featured Image URL</label>
@@ -325,7 +326,7 @@ export default function BlogEdit() {
 
             {/* SEO */}
             <fieldset>
-              <legend className="text-lg font-semibold text-navy mb-6">SEO</legend>
+              <legend className="font-display text-xl font-bold tracking-tight text-ink mb-6">SEO</legend>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="seo_title" className="input-label">SEO Title</label>

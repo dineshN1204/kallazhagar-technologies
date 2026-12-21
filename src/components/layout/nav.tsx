@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Bolt, Menu, X } from 'lucide-react';
 
 const navLinks = [
   { href: '/about', label: 'About' },
@@ -18,44 +18,63 @@ export function Nav() {
   const isActive = (href: string) => location.pathname === href;
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md relative">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between relative z-10">
-        <Link to="/" className="font-display font-bold text-2xl text-foreground tracking-tight">
-          <span className="text-accent">K</span>allazhagar <span className="text-accent">T</span>echnologies
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-ink/90 text-white backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+        <Link to="/" className="flex items-center gap-3" aria-label="Kallazhagar Technologies — home">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-volt text-ink shadow-[0_8px_24px_rgba(203,251,69,0.35)]">
+            <Bolt className="h-5 w-5" strokeWidth={2.5} />
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight text-white">
+            Kallazhagar <span className="hidden text-volt sm:inline">Technologies</span>
+            <span className="text-volt sm:hidden">Tech</span>
+          </span>
         </Link>
-        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
+
+        <div className="hidden items-center gap-8 md:flex">
           {navLinks.map((l) => (
             <Link
               key={l.href}
               to={l.href}
               onClick={handleLinkClick}
-              className={`transition ${isActive(l.href) ? 'nav-link-active' : 'nav-link'} hover:text-foreground`}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+              className={`relative py-2 font-mono text-[12px] font-semibold uppercase tracking-[0.18em] transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-volt after:transition-all after:duration-300 ${
+                isActive(l.href) ? 'text-volt after:w-full' : 'text-white/70 after:w-0 hover:text-white hover:after:w-full'
+              }`}
             >
               {l.label}
             </Link>
           ))}
-          <Link to="/contact" onClick={handleLinkClick} className="btn-primary text-sm px-6 py-2.5 gap-1.5">
-            Start a Project
+          <Link
+            to="/contact"
+            onClick={handleLinkClick}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-all hover:-translate-y-0.5 hover:bg-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+          >
+            Start a Project <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
+
         <button
           onClick={() => setOpen((o) => !o)}
-          className="md:hidden p-2 text-muted-foreground hover:text-foreground transition"
+          className="rounded-lg p-2 text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt md:hidden"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
         >
-          {open ? <X size={20} /> : <Menu size={20} />}
+          {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
+
       {open && (
-        <div className="md:hidden bg-background border-b border-border">
-          <div className="px-6 py-4 space-y-3">
+        <div className="border-t border-white/10 bg-ink px-6 py-5 md:hidden">
+          <div className="space-y-1">
             {navLinks.map((l) => (
               <Link
                 key={l.href}
                 to={l.href}
                 onClick={handleLinkClick}
-                className={`block text-sm py-2 transition ${isActive(l.href) ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}
+                aria-current={isActive(l.href) ? 'page' : undefined}
+                className={`block rounded-xl px-4 py-3 font-mono text-sm font-semibold uppercase tracking-[0.18em] transition ${
+                  isActive(l.href) ? 'bg-white/10 text-volt' : 'text-white/75 hover:bg-white/5 hover:text-white'
+                }`}
               >
                 {l.label}
               </Link>
@@ -63,9 +82,9 @@ export function Nav() {
             <Link
               to="/contact"
               onClick={handleLinkClick}
-              className="block text-sm text-center py-2 px-4 rounded-xl border border-border bg-white text-accent font-semibold hover:bg-accent hover:text-on-accent transition w-fit"
+              className="mt-3 flex items-center justify-center gap-2 rounded-full bg-volt px-4 py-3.5 text-sm font-semibold text-ink"
             >
-              Start a Project
+              Start a Project <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import PageSEO from '@/components/seo/PageSEO';
 import { canonicalUrl } from '@/lib/seo';
 import { getPublishedProjects } from '@/lib/data';
 import { Nav } from '@/components/layout/nav';
 import { Footer } from '@/components/layout/footer';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { CtaBand, PageHero, PageState, Reveal } from '@/components/ui/page';
 
 const itemVariants = {
   hidden: { opacity: 0, y: 30, scale: 0.98 },
@@ -14,7 +15,7 @@ const itemVariants = {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { type: 'spring', stiffness: 120, damping: 22 },
+    transition: { type: 'spring' as const, stiffness: 120, damping: 22 },
   },
 };
 
@@ -67,22 +68,12 @@ export default function Portfolio() {
     ? []
     : projects.filter((p) => filter === 'All Projects' || p.category === filter);
 
-  if (projects === null) {
+  if (projects === null && !error) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <PageSEO title="Portfolio | Kallazhagar Technologies" description="Real projects. Practical solutions." path="/portfolio" type="website" />
         <Nav />
-        <section className="py-24 flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-10 h-10 border-2 border-accent rounded-full flex items-center justify-center mx-auto mb-4 animate-[spin_4s_linear_infinite]">
-              <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </div>
-            <h1 className="font-display font-bold text-4xl text-foreground tracking-tight mb-2">Loading projects…</h1>
-            <p className="text-slate-600 text-sm">Preparing the experience.</p>
-          </div>
-        </section>
+        <PageState title="Loading projects…" text="Preparing the experience." />
       </div>
     );
   }
@@ -92,18 +83,15 @@ export default function Portfolio() {
       <div className="min-h-screen bg-background text-foreground">
         <PageSEO title="Portfolio | Kallazhagar Technologies" description="Real projects. Practical solutions." path="/portfolio" type="website" />
         <Nav />
-        <section className="py-24 flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="font-display font-bold text-4xl text-foreground tracking-tight mb-4">Could not load projects.</h1>
-            <button onClick={() => window.location.reload()} className="btn-secondary px-8 py-3">Retry</button>
-          </div>
-        </section>
+        <PageState title="Could not load projects." text="Please try again in a moment.">
+          <button onClick={() => window.location.reload()} className="btn-primary">Retry</button>
+        </PageState>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-accent/20">
+    <div className="min-h-screen bg-background text-foreground">
       <PageSEO
         title="Portfolio — Real Projects. Practical Solutions."
         description="Published projects representing our work across manufacturing, business management and automotive digital platforms."
@@ -116,120 +104,132 @@ export default function Portfolio() {
       />
       <Nav />
 
-      <section className="px-6 pt-20 pb-28 lg:pt-28 lg:pb-36">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-14">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="w-px h-3 bg-accent"/>
-                <span className="text-[11px] font-mono font-semibold text-accent uppercase tracking-widest">Digital Engineering</span>
-                <span className="w-px h-3 bg-accent/40"/>
-                <span className="text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-widest">Project Gallery</span>
-              </div>
-              <h1 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-foreground tracking-tight mb-4">
-                Real Projects. Practical Solutions.
-              </h1>
-              <p className="text-slate-600 text-lg max-w-xl">
-                Published projects across manufacturing, business management and automotive digital platforms.
-              </p>
+      <PageHero
+        eyebrow="Portfolio — Selected Work"
+        title="Real projects. Practical solutions."
+        accent="Impact."
+        sub="Published projects across manufacturing, business management and automotive digital platforms."
+      >
+        <div className="overflow-hidden rounded-3xl border border-white/12 bg-white/[0.06] backdrop-blur-md">
+          <div className="grid grid-cols-2 divide-x divide-white/10">
+            <div className="px-6 py-6">
+              <p className="font-display text-4xl font-extrabold text-white">{projects?.length ?? 0}</p>
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Published projects</p>
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
-              <span className="text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">Total</span>
-              <span className="font-display font-bold text-xl text-foreground">{filtered.length}</span>
-              <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">projects</span>
+            <div className="px-6 py-6">
+              <p className="font-display text-4xl font-extrabold text-volt">{categories.length - 1}</p>
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Categories</p>
             </div>
           </div>
-
-          <nav className="mx-auto px-6 py-4 mb-10">
-            <ol className="max-w-2xl flex flex-wrap gap-2 text-xs font-mono text-slate-500 uppercase tracking-widest">
-              <li><Link to="/" className="hover:text-accent transition">Home</Link></li>
-              <li><span className="mx-1">/</span></li>
-              <li><span className="text-foreground">Portfolio</span></li>
-            </ol>
-          </nav>
-
-          <div className="flex flex-wrap gap-2 mb-12">
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setFilter(c)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-mono font-medium uppercase tracking-widest transition-colors ${
-                  filter === c
-                    ? 'bg-accent text-on-accent shadow-glow-indigo'
-                    : 'bg-card border border-border text-slate-400 hover:border-accent/40 hover:text-accent hover:bg-accent/5'
-                }`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-
-          {filtered.length === 0 ? (
-            <p className="text-slate-500 text-center py-24 font-mono text-xs uppercase tracking-widest">
-              No published projects in this category.
-            </p>
-          ) : (
-            <div className="space-y-10">
-              <AnimatePresence mode="popLayout">
-                {filtered.map((p, index) => (
-                  <motion.div
-                    key={p.slug}
-                    variants={itemVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit={{ opacity: 0, y: -30, scale: 0.98, transition: { duration: 0.2 } }}
-                    className="relative"
-                    style={{ zIndex: filtered.length - index }}
-                  >
-                    <Link to={`/portfolio/${p.slug}`} className="block">
-                      <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm transition-all duration-300 group hover:border-indigo-300 hover:shadow-elevation-3 hover:-translate-y-1">
-                        <div className="aspect-video relative">
-                          <img
-                            src={p.media?.[0] ?? `/projects/${p.slug}/screenshot.png`}
-                            alt={p.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            onError={(e) => { (e.target as HTMLImageElement).src = `/projects/${p.slug}/screenshot.png`; }}
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#071426]/80 via-transparent to-transparent"/>
-                          <div className="absolute bottom-0 left-0 right-0 p-6">
-                            <span className="text-[11px] font-mono font-medium text-accent uppercase tracking-widest">{p.category}</span>
-                          </div>
-                        </div>
-                        <div className="p-7">
-                          <div className="flex items-center justify-between mb-3">
-                            <h3 className="font-display font-bold text-2xl md:text-3xl text-foreground mb-0 tracking-tight">{p.title}</h3>
-                            <div className="flex items-center gap-1.5 text-accent hover:text-indigo-600 transition-colors">
-                              <span className="text-xs font-mono font-semibold uppercase tracking-widest">Case study</span>
-                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M5 12h14M12 5l7 7-7 7" />
-                              </svg>
-                            </div>
-                          </div>
-                          <p className="text-slate-600 mb-6 line-clamp-3 leading-relaxed">{p.description}</p>
-                          {p.tech.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mb-7">
-                              {p.tech.slice(0, 5).map((t) => (
-                                <span key={t} className="text-[10px] font-mono font-medium text-slate-400 px-2 py-1 rounded border border-border bg-background uppercase tracking-wider">{t}</span>
-                              ))}
-                            </div>
-                          )}
-                          {p.url && p.url !== '#' && (
-                            <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-semibold text-accent inline-flex items-center gap-1 hover:text-indigo-600 transition">
-                              Live site<ArrowUpRight className="w-2.5 h-2.5 ml-0.5"/>
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-        )}
+          <p className="border-t border-white/10 px-6 py-4 font-hand text-xl text-volt">every build here shipped live ↓</p>
         </div>
+      </PageHero>
+
+      <section className="mx-auto max-w-7xl px-6 pb-24 pt-14 lg:pb-32">
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+            <li><Link to="/" className="transition hover:text-ink">Home</Link></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-ink">Portfolio</li>
+          </ol>
+        </nav>
+
+        <div className="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by category">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={filter === c}
+              onClick={() => setFilter(c)}
+              className={`rounded-full px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt ${
+                filter === c
+                  ? 'bg-ink text-volt shadow-[0_10px_28px_rgba(5,11,20,0.3)]'
+                  : 'border border-ink/15 bg-white text-ink/60 hover:border-ink hover:text-ink'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+          <span className="ml-auto hidden font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500 sm:block" aria-live="polite">
+            Showing {filtered.length} project{filtered.length === 1 ? '' : 's'}
+          </span>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="mt-14 rounded-3xl border border-dashed border-ink/20 p-12 text-center" role="status">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">No published projects in this category.</p>
+            <button
+              type="button"
+              onClick={() => setFilter('All Projects')}
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+            >
+              Show all projects <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
+          <motion.div layout className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {filtered.map((p) => (
+                <motion.article
+                  key={p.slug}
+                  layout
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit={{ opacity: 0, y: -24, scale: 0.98, transition: { duration: 0.2 } }}
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-1.5 hover:border-ink/30 hover:shadow-[0_28px_60px_rgba(5,11,20,0.14)]"
+                >
+                  <Link to={`/portfolio/${p.slug}`} className="relative block h-48 overflow-hidden bg-ink/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-volt" aria-label={`${p.title} case study`}>
+                    <img
+                      src={p.media?.[0] ?? `/projects/${p.slug}/screenshot.png`}
+                      alt={`${p.title} screenshot`}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                    />
+                    <span className="absolute left-4 top-4 rounded-full bg-volt px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink">{p.category}</span>
+                  </Link>
+                  <div className="flex flex-1 flex-col p-7">
+                    <h2 className="font-display text-xl font-bold tracking-tight text-ink">
+                      <Link to={`/portfolio/${p.slug}`} className="transition hover:text-ink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">{p.title}</Link>
+                    </h2>
+                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">{p.description}</p>
+                    {p.tech.length > 0 && (
+                      <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies used">
+                        {p.tech.slice(0, 5).map((t) => (
+                          <li key={t} className="rounded-full border border-ink/12 bg-background px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-slate-600">{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="mt-auto flex items-center justify-between pt-7">
+                      <Link to={`/portfolio/${p.slug}`} className="inline-flex items-center gap-1 text-sm font-semibold text-ink transition hover:text-lime-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+                        Case study <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      {p.url && p.url !== '#' ? (
+                        <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">
+                          Live site <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
+
+        <Reveal className="mt-20">
+          <CtaBand
+            note="your project could be next →"
+            title="Have an idea?"
+            accent="Let's build it."
+            text="Tell us about your project and we will reply with next steps and a rough outline."
+            primaryLabel="Start a project"
+          />
+        </Reveal>
       </section>
 
-      <Footer />
+      <Footer projects={(projects ?? []).map((p) => ({ slug: p.slug, title: p.title }))} />
     </div>
   );
 }

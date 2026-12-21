@@ -3,13 +3,16 @@ import PageSEO from '@/components/seo/PageSEO';
 import { canonicalUrl } from '@/lib/seo';
 import { Nav } from '@/components/layout/nav';
 import { Footer } from '@/components/layout/footer';
-import { Mail, Phone } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Mail, MessageCircle, Phone } from 'lucide-react';
+import { PageHero, Reveal } from '@/components/ui/page';
 
 const inputStyle =
-  'w-full px-4 py-3.5 text-sm font-sans text-foreground bg-card border border-border rounded-xl placeholder-slate-500 focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors disabled:bg-muted disabled:cursor-not-allowed';
+  'w-full px-5 py-3.5 text-sm font-sans text-ink bg-background border border-ink/15 rounded-2xl placeholder:text-slate-400 outline-none transition focus:border-ink focus:ring-2 focus:ring-volt disabled:bg-muted disabled:cursor-not-allowed';
 
 const labelStyle = (required: boolean) =>
-  `block text-[11px] font-mono font-medium text-muted-foreground mb-2 ${required ? 'text-accent' : 'text-slate-400'}`;
+  `block text-[11px] font-mono font-semibold uppercase tracking-[0.18em] mb-2.5 ${required ? 'text-ink' : 'text-slate-500'}`;
+
+const fieldErrorStyle = 'text-[11px] font-mono text-red-600 mt-2';
 
 export default function Contact() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -35,6 +38,7 @@ export default function Contact() {
   useEffect(() => {
     (async () => {
       const sb = await import('@/lib/supabase/client').then((m) => m.createClient());
+      if (!sb) return;
       const { data, error } = await sb.from('site_settings').select('key, value');
       if (error || !data) return;
       const result: Record<string, unknown> = {};
@@ -51,9 +55,6 @@ export default function Contact() {
   const email = contact.email || 'kallatech23@gmail.com';
   const phone = contact.phone || '6383713932';
   const whatsapp = contact.whatsapp || '6383713932';
-
-  const buttonStyle =
-    'inline-flex items-center justify-center gap-2 px-8 py-3 text-sm font-semibold text-on-accent bg-accent rounded-xl hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:shadow-none shadow-glow-indigo';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,8 +99,20 @@ export default function Contact() {
     formRef.current?.reset();
   };
 
+  const directContacts = [
+    { label: 'Email', value: email, href: `mailto:${email}`, icon: Mail, external: false },
+    { label: 'Phone', value: phone, href: `tel:${phone}`, icon: Phone, external: false },
+    { label: 'WhatsApp', value: whatsapp, href: `https://wa.me/${whatsapp.replace(/\D/g, '')}`, icon: MessageCircle, external: true },
+  ];
+
+  const socialLinks = [
+    { label: 'LinkedIn', href: social.linkedin },
+    { label: 'Instagram', href: social.instagram },
+    { label: 'Facebook', href: social.facebook },
+  ].filter((s) => Boolean(s.href));
+
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-accent/20">
+    <div className="min-h-screen bg-background text-foreground">
       <PageSEO
         title="Contact Kallazhagar Technologies"
         description="Send us your project details and we will reply with next steps."
@@ -112,49 +125,87 @@ export default function Contact() {
       />
       <Nav />
 
-      <main className="max-w-7xl mx-auto px-6 py-12 lg:py-28">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
-          <div className="lg:col-span-7">
-            <header className="mb-14">
-              <div className="flex items-center gap-2 mb-6">
-                <span className="w-px h-3 bg-accent"/>
-                <span className="text-[11px] font-mono font-semibold text-accent tracking-wider">Contact</span>
-                <span className="text-[11px] font-mono font-semibold text-slate-400 tracking-tighter">·</span>
-                <span className="text-[11px] font-mono font-semibold text-cyan-400 tracking-wider">Get in touch</span>
+      <PageHero
+        eyebrow="Contact — Get in touch"
+        title="Send us your project"
+        accent="details."
+        sub="We will reply with next steps through your preferred contact method."
+      >
+        <div className="rounded-3xl border border-white/12 bg-white/[0.06] p-6 backdrop-blur-md">
+          <p className="eyebrow text-volt">
+            <span className="h-px w-8 bg-volt" aria-hidden="true" /> Contact us directly
+          </p>
+          <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-white">Prefer to talk?</h2>
+          <p className="mt-2 text-sm text-white/55">Reach us by email, phone or WhatsApp.</p>
+          <ul className="mt-6 space-y-3">
+            {directContacts.map((c) => (
+              <li key={c.label}>
+                <a
+                  href={c.href}
+                  {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 transition hover:border-volt/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+                >
+                  <c.icon className="h-5 w-5 shrink-0 text-volt" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">{c.label}</span>
+                    <span className="block truncate text-sm font-medium text-white group-hover:text-volt">{c.value}</span>
+                  </span>
+                  <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-white/35 transition group-hover:translate-x-0.5 group-hover:text-volt" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          {socialLinks.length > 0 && (
+            <div className="mt-6 border-t border-white/10 pt-5">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">Follow us</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {socialLinks.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-white/15 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70 transition hover:border-volt hover:text-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+                  >
+                    {s.label}
+                  </a>
+                ))}
               </div>
-              <div className="w-24 h-0.5 bg-accent/40 mb-8"/>
-              <h1 className="font-display font-bold text-5xl md:text-6xl text-foreground tracking-tight leading-tight mb-6">
-                Send us your project details.
-              </h1>
-              <p className="text-slate-600 text-lg md:text-xl leading-relaxed max-w-xl mb-8">
-                We will reply with next steps through your preferred contact method.
-              </p>
-              <p className="text-[11px] font-mono text-slate-400 tracking-wider">
-                Your enquiry is stored securely and used only to follow up on your project.
-              </p>
-            </header>
+            </div>
+          )}
+        </div>
+      </PageHero>
 
-            {status === 'success' ? (
-              <section className="p-10 rounded-xl border border-border bg-card">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-full bg-accent/10 text-accent flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                  </div>
-                  <h2 className="font-display font-bold text-2xl md:text-3xl text-foreground tracking-tight">Thank you.</h2>
-                </div>
-                <p className="text-slate-600 mb-8 max-w-lg">
-                  Your project enquiry has been submitted. We will follow up through your preferred contact method.
-                </p>
-                <button type="button" onClick={resetForm} className={buttonStyle}>
-                  Send another enquiry
-                </button>
-              </section>
-            ) : (
-              <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
-                <div className="grid gap-8 md:grid-cols-2">
+      <main className="mx-auto max-w-3xl px-6 pb-24 pt-14 lg:pb-32">
+        <Reveal>
+          {status === 'success' ? (
+            <section className="rounded-3xl border border-ink/10 bg-white p-10 text-center shadow-[0_30px_70px_rgba(5,11,20,0.10)]" aria-live="polite">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-volt text-ink shadow-[0_14px_36px_rgba(203,251,69,0.4)]">
+                <Check className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
+              </span>
+              <p aria-hidden="true" className="mt-5 rotate-[-2deg] font-hand text-2xl text-lime-700">got it — thank you!</p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">Thank you.</h2>
+              <p className="mx-auto mt-4 max-w-lg leading-relaxed text-slate-600">
+                Your project enquiry has been submitted. We will follow up through your preferred contact method.
+              </p>
+              <button type="button" onClick={resetForm} className="btn-primary mt-8">
+                Send another enquiry <ArrowRight className="h-4 w-4" />
+              </button>
+            </section>
+          ) : (
+            <section aria-labelledby="enquiry-heading" className="rounded-3xl border border-ink/10 bg-white p-7 shadow-[0_30px_70px_rgba(5,11,20,0.08)] sm:p-10">
+              <p className="eyebrow text-ink/50">
+                <span className="h-px w-8 bg-ink" aria-hidden="true" /> Project enquiry
+              </p>
+              <h2 id="enquiry-heading" className="mt-4 font-display text-3xl font-bold tracking-tight text-ink">
+                Tell us about your <span className="font-serifit font-normal italic text-lime-700">project.</span>
+              </h2>
+
+              <form ref={formRef} onSubmit={handleSubmit} className="mt-9 space-y-7" noValidate={false}>
+                <div className="grid gap-7 md:grid-cols-2">
                   <div>
                     <label htmlFor="name" className={labelStyle(true)}>
-                      Full Name <span className="text-slate-500 font-normal">(required)</span>
+                      Full Name <span className="font-normal normal-case tracking-normal text-slate-400">(required)</span>
                     </label>
                     <input
                       id="name"
@@ -166,12 +217,12 @@ export default function Contact() {
                       className={inputStyle}
                     />
                     {fieldErrors.name && (
-                      <p id="name-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.name}</p>
+                      <p id="name-error" className={fieldErrorStyle} role="alert">{fieldErrors.name}</p>
                     )}
                   </div>
                   <div>
                     <label htmlFor="email" className={labelStyle(true)}>
-                      Email Address <span className="text-slate-500 font-normal">(required)</span>
+                      Email Address <span className="font-normal normal-case tracking-normal text-slate-400">(required)</span>
                     </label>
                     <input
                       id="email"
@@ -183,14 +234,14 @@ export default function Contact() {
                       className={inputStyle}
                     />
                     {fieldErrors.email && (
-                      <p id="email-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.email}</p>
+                      <p id="email-error" className={fieldErrorStyle} role="alert">{fieldErrors.email}</p>
                     )}
                   </div>
                 </div>
 
                 <div>
                   <label htmlFor="company" className={labelStyle(false)}>
-                    Company Name <span className="text-slate-500 font-normal">(optional)</span>
+                    Company Name <span className="font-normal normal-case tracking-normal text-slate-400">(optional)</span>
                   </label>
                   <input
                     id="company"
@@ -201,10 +252,10 @@ export default function Contact() {
                   />
                 </div>
 
-                <div className="grid gap-8 md:grid-cols-2">
+                <div className="grid gap-7 md:grid-cols-2">
                   <div>
                     <label htmlFor="phone" className={labelStyle(false)}>
-                      Phone Number <span className="text-slate-500 font-normal">(optional)</span>
+                      Phone Number <span className="font-normal normal-case tracking-normal text-slate-400">(optional)</span>
                     </label>
                     <input
                       id="phone"
@@ -217,52 +268,58 @@ export default function Contact() {
                   </div>
                   <div>
                     <label htmlFor="service" className={labelStyle(true)}>
-                      Service Required <span className="text-slate-500 font-normal">(required)</span>
+                      Service Required <span className="font-normal normal-case tracking-normal text-slate-400">(required)</span>
                     </label>
-                    <select
-                      id="service"
-                      name="service"
-                      required
-                      aria-describedby={fieldErrors.service ? 'service-error' : undefined}
-                      className={inputStyle + ' cursor-pointer appearance-none'}
-                    >
-                      <option value="">Choose a service</option>
-                      <option>Website Design & Development</option>
-                      <option>Custom Web Applications</option>
-                      <option>AI & Business Automation</option>
-                      <option>UI/UX & Product Design</option>
-                      <option>E-commerce & Digital Platforms</option>
-                      <option>SEO & Digital Growth</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="service"
+                        name="service"
+                        required
+                        aria-describedby={fieldErrors.service ? 'service-error' : undefined}
+                        className={inputStyle + ' cursor-pointer appearance-none pr-12'}
+                      >
+                        <option value="">Choose a service</option>
+                        <option>Website Design & Development</option>
+                        <option>Custom Web Applications</option>
+                        <option>AI & Business Automation</option>
+                        <option>UI/UX & Product Design</option>
+                        <option>E-commerce & Digital Platforms</option>
+                        <option>SEO & Digital Growth</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    </div>
                     {fieldErrors.service && (
-                      <p id="service-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.service}</p>
+                      <p id="service-error" className={fieldErrorStyle} role="alert">{fieldErrors.service}</p>
                     )}
                   </div>
                 </div>
 
                 <div>
                   <label htmlFor="contact_method" className={labelStyle(true)}>
-                    Preferred Contact Method <span className="text-slate-500 font-normal">(required)</span>
+                    Preferred Contact Method <span className="font-normal normal-case tracking-normal text-slate-400">(required)</span>
                   </label>
-                  <select
-                    id="contact_method"
-                    name="contact_method"
-                    required
-                    aria-describedby={fieldErrors.contact_method ? 'contact_method-error' : undefined}
-                    className={inputStyle + ' cursor-pointer appearance-none'}
-                  >
-                    <option>Email</option>
-                    <option>Phone</option>
-                    <option>WhatsApp</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="contact_method"
+                      name="contact_method"
+                      required
+                      aria-describedby={fieldErrors.contact_method ? 'contact_method-error' : undefined}
+                      className={inputStyle + ' cursor-pointer appearance-none pr-12'}
+                    >
+                      <option>Email</option>
+                      <option>Phone</option>
+                      <option>WhatsApp</option>
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  </div>
                   {fieldErrors.contact_method && (
-                    <p id="contact_method-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.contact_method}</p>
+                    <p id="contact_method-error" className={fieldErrorStyle} role="alert">{fieldErrors.contact_method}</p>
                   )}
                 </div>
 
                 <div>
                   <label htmlFor="budget" className={labelStyle(false)}>
-                    Estimated Budget <span className="text-slate-500 font-normal">(optional)</span>
+                    Estimated Budget <span className="font-normal normal-case tracking-normal text-slate-400">(optional)</span>
                   </label>
                   <input
                     id="budget"
@@ -275,7 +332,7 @@ export default function Contact() {
 
                 <div>
                   <label htmlFor="description" className={labelStyle(true)}>
-                    Project Description <span className="text-slate-500 font-normal">(required)</span>
+                    Project Description <span className="font-normal normal-case tracking-normal text-slate-400">(required)</span>
                   </label>
                   <textarea
                     id="description"
@@ -283,81 +340,28 @@ export default function Contact() {
                     rows={4}
                     required
                     aria-describedby={fieldErrors.description ? 'description-error' : undefined}
-                    className={inputStyle}
+                    className={inputStyle + ' resize-y'}
                   />
                   {fieldErrors.description && (
-                    <p id="description-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.description}</p>
+                    <p id="description-error" className={fieldErrorStyle} role="alert">{fieldErrors.description}</p>
                   )}
                 </div>
 
                 {error && (
-                  <p className="text-[11px] font-mono text-accent" role="alert">{error}</p>
+                  <p className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 font-mono text-xs text-red-700" role="alert">{error}</p>
                 )}
 
-                <button type="submit" disabled={status === 'submitting'} className={buttonStyle}>
+                <button type="submit" disabled={status === 'submitting'} className="btn-primary w-full disabled:bg-volt disabled:opacity-80">
                   {status === 'submitting' ? 'Submitting…' : 'Submit Project Enquiry'}
+                  {status !== 'submitting' ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
                 </button>
+                <p className="text-center font-mono text-[11px] leading-relaxed tracking-wider text-slate-400">
+                  Your enquiry is stored securely and used only to follow up on your project.
+                </p>
               </form>
-            )}
-          </div>
-
-          <div className="lg:col-span-5 flex justify-center">
-            <section className="p-8 rounded-xl border border-border bg-card shadow-elevation-1">
-              <div className="flex items-center gap-2 mb-8">
-                <span className="w-px h-3 bg-accent"/>
-                <span className="text-[11px] font-mono font-semibold text-accent tracking-wider">Contact us directly</span>
-              </div>
-              <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground tracking-tight mb-6">
-                Prefer to talk?
-              </h2>
-              <p className="text-slate-600 mb-8">Reach us by email, phone or WhatsApp.</p>
-              <div className="space-y-5">
-                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-border bg-background group hover:border-accent/50 transition-colors">
-                  <Mail className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-accent transition" />
-                  <div>
-                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider">Email</p>
-                    <a href={`mailto:${email}`} className="text-sm font-medium text-accent hover:text-indigo-600 transition">{email}</a>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-border bg-background group hover:border-accent/50 transition-colors">
-                  <Phone className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-accent transition" />
-                  <div>
-                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider">Phone</p>
-                    <a href={`tel:${phone}`} className="text-sm font-medium text-accent hover:text-indigo-600 transition">{phone}</a>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-border bg-background group hover:border-accent/50 transition-colors">
-                  <Phone className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-accent transition" />
-                  <div>
-                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider">WhatsApp</p>
-                    <a href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-accent hover:text-indigo-600 transition">{whatsapp}</a>
-                  </div>
-                </div>
-
-                {Object.values(social).length > 0 && (
-                  <div className="mt-8 pt-6 border-t border-border flex flex-wrap gap-4">
-                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider mb-3">Follow us</p>
-                    {social.linkedin && (
-                      <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="w-40 text-center px-4 py-3 text-[11px] font-mono text-slate-400 rounded-xl border border-border hover:border-accent/50 hover:bg-accent/5 hover:text-accent transition">
-                        LinkedIn
-                      </a>
-                    )}
-                    {social.instagram && (
-                      <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="w-40 text-center px-4 py-3 text-[11px] font-mono text-slate-400 rounded-xl border border-border hover:border-accent/50 hover:bg-accent/5 hover:text-accent transition">
-                        Instagram
-                      </a>
-                    )}
-                    {social.facebook && (
-                      <a href={social.facebook} target="_blank" rel="noopener noreferrer" className="w-40 text-center px-4 py-3 text-[11px] font-mono text-slate-400 rounded-xl border border-border hover:border-accent/50 hover:bg-accent/5 hover:text-accent transition">
-                        Facebook
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
             </section>
-          </div>
-        </div>
+          )}
+        </Reveal>
       </main>
 
       <Footer contact={contact} social={social} />

@@ -10,6 +10,10 @@ export default {
         indigo: { DEFAULT: '#625BFF', 600: '#534CFF', 400: '#8A86FF' },
         cyan: { DEFAULT: '#35D7E8', 400: '#5FE3ED' },
         white: '#F8FAFC',
+        volt: '#CBFB45',
+        volt600: '#A8DC2E',
+        sunshine: '#FFCE00',
+        ink: '#050B14',
         slate: { 50: '#EEF2F8', 100: '#F1F5F9', 600: '#64748B', 900: '#111827' },
         // Design system semantic colors
         primary: '#071426',
@@ -30,9 +34,11 @@ export default {
         ring: '#625BFF',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Space Grotesk', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"Space Grotesk"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+        hand: ['Caveat', 'cursive'],
+        serifit: ['"Instrument Serif"', 'serif'],
       },
       fontSize: {
         'display-1': ['clamp(3rem, 8vw, 6rem)', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '700' }],

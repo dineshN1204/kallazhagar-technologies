@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createClient } from '@/lib/supabase/client';
+import { ArrowLeft, ChevronDown, UserPlus } from 'lucide-react';
 
 export default function Invite() {
   const [email, setEmail] = useState('');
@@ -48,45 +49,61 @@ export default function Invite() {
     { value: 'sales', label: 'Sales' },
   ];
 
+  const inputClass =
+    'w-full px-5 py-3.5 text-sm text-ink bg-background border border-ink/15 rounded-2xl outline-none transition placeholder:text-slate-400 focus:border-ink focus:ring-2 focus:ring-volt disabled:cursor-not-allowed';
+  const labelClass = 'block text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-ink/70 mb-2.5';
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <section className="py-12 px-6">
-        <div className="max-w-lg mx-auto">
-          <div className="mb-8">
-            <Link to="/admin" className="text-indigo-600 hover:underline text-sm">&larr; Back to admin</Link>
-            <h1 className="text-3xl font-display font-bold text-navy mb-2">Invite Administrator</h1>
-            <p className="text-slate-600">Invite-only administrator access. The new user receives an account and can sign in at /auth/login.</p>
+    <section className="px-6 py-10 lg:py-12">
+      <div className="mx-auto max-w-lg">
+        <div className="mb-8">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 rounded-full text-sm font-semibold text-lime-700 transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to admin
+          </Link>
+          <p className="eyebrow mt-6 flex w-full text-ink/50">
+            <span className="h-px w-8 bg-ink" aria-hidden="true" /> Admin — Team
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink">
+            Invite <span className="font-serifit font-normal italic text-lime-700">Administrator</span>
+          </h1>
+          <p className="mt-3 leading-relaxed text-slate-600">Invite-only administrator access. The new user receives an account and can sign in at /auth/login.</p>
+        </div>
+
+        {success && (
+          <div className="mb-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-medium text-green-900" role="alert">
+            {success}
           </div>
+        )}
+        {error && (
+          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-700" role="alert">
+            {error}
+          </div>
+        )}
 
-          {success && (
-            <div className="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-900 text-sm font-medium">
-              {success}
-            </div>
-          )}
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Email address</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Role</label>
+        <form onSubmit={handleSubmit} className="space-y-6 rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_24px_60px_rgba(5,11,20,0.06)] sm:p-8">
+          <div>
+            <label htmlFor="invite-email" className={labelClass}>Email address</label>
+            <input
+              id="invite-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="invite-role" className={labelClass}>Role</label>
+            <div className="relative">
               <select
+                id="invite-role"
                 value={role}
                 onChange={(e) => setRole(e.target.value as any)}
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"
+                className={inputClass + ' cursor-pointer appearance-none pr-12'}
               >
                 {roles.map((r) => (
                   <option key={r.value} value={r.value}>
@@ -94,23 +111,25 @@ export default function Invite() {
                   </option>
                 ))}
               </select>
+              <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white px-8 py-3 rounded-xl font-semibold transition w-full"
-            >
-              {loading ? 'Inviting…' : 'Send Invite'}
-            </button>
-          </form>
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full disabled:bg-volt disabled:opacity-80"
+          >
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+            {loading ? 'Inviting…' : 'Send Invite'}
+          </button>
+        </form>
 
-          <p className="mt-8 text-xs text-slate-500 text-center">
-            Server verifies the caller is owner/administrator before creating the account.{' '}
-            <Link to="/auth/login" className="text-indigo-600 hover:underline">Sign in</Link>
-            to use this page.
-          </p>
-        </div>
-      </section>
-    </div>
+        <p className="mt-8 text-center text-xs leading-relaxed text-slate-500">
+          Server verifies the caller is owner/administrator before creating the account.{' '}
+          <Link to="/auth/login" className="font-semibold text-lime-700 underline-offset-2 transition hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt">Sign in</Link>
+          {' '}to use this page.
+        </p>
+      </div>
+    </section>
   );
 }

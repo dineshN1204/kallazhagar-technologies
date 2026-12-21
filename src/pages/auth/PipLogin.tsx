@@ -233,7 +233,7 @@ export function PipLogin() {
     <div className={s.page}>
       <aside className={s.pitch}>
         <span className={s.pitchCap}>Kallazhagar Technologies</span>
-        <h2 className={s.pitchTitle}>Ideas into powerful digital products.</h2>
+        <h2 className={s.pitchTitle}>Ideas into powerful <span className={s.pitchTitleAccent}>digital products.</span></h2>
         <p className={s.pitchText}>
           A digital engineering company transforming business ideas into powerful digital products and
           intelligent business solutions.
@@ -247,6 +247,10 @@ export function PipLogin() {
           Back to site
         </Link>
       </aside>
+      {/* Standalone exit for viewports where the pitch panel is hidden (phones/tablets) */}
+      <Link to="/" className={s.backSite}>
+        ← Back to site
+      </Link>
     <div className={s.stage} ref={stage} role="img" aria-label={TEXT.scene}>
       <div className={s.scene} data-part="scene" ref={sceneRef}>
         <div className={s.pip} data-part="pip">

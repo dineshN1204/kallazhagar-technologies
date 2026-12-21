@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @font-face {
   font-family: Geist;
@@ -25,8 +25,9 @@
 
 @layer base {
   :root {
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-sans: 'Inter', sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --volt: #CBFB45;
     --font-mono: 'JetBrains Mono', monospace;
 
     /* Pip Login tokens */
@@ -158,20 +159,33 @@
 
   /* Buttons */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-on-accent bg-accent rounded-xl
+    @apply inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-ink bg-volt rounded-full
+           shadow-[0_10px_30px_rgba(203,251,69,0.25)]
            transition-all duration-300 ease-out-expo
-           hover:shadow-glow-indigo hover:-translate-y-0.5 hover:bg-indigo-700
-           active:scale-[0.98] active:shadow-none
-           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
-           disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none disabled:hover:shadow-none;
+           hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_14px_36px_rgba(255,255,255,0.25)]
+           active:scale-[0.98]
+           focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 focus-visible:ring-offset-background
+           disabled:bg-volt disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:transform-none disabled:hover:shadow-none;
+  }
+
+  .btn-white {
+    @apply inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-ink bg-white rounded-full
+           transition-all duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-volt
+           active:scale-[0.98]
+           focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.22em];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-foreground bg-white/10 border border-border rounded-xl
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap px-7 py-3.5 text-sm font-semibold text-ink bg-white border border-ink/15 rounded-full
+           shadow-sm
            transition-all duration-300 ease-out-expo
-           hover:bg-white/20 hover:border-border/50 hover:-translate-y-0.5
+           hover:bg-ink hover:text-white hover:border-ink hover:-translate-y-0.5
            active:scale-[0.98]
-           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
+           focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 focus-visible:ring-offset-background
            disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none;
   }
 
@@ -216,16 +230,15 @@
 
   /* Input fields */
   .input-field {
-    @apply w-full px-4 py-4 text-body bg-white border border-border rounded-xl
-           placeholder:text-muted-foreground/60
+    @apply w-full px-5 py-3.5 text-body bg-background border border-ink/15 rounded-2xl text-ink
+           placeholder:text-slate-400
            transition-all duration-300 ease-out-expo
-           focus:border-ring focus:ring-2 focus:ring-ring/20 focus:bg-white
-           disabled:bg-muted disabled:cursor-not-allowed
-           invalid:border-destructive invalid:focus:ring-destructive/20;
+           focus:border-ink focus:ring-2 focus:ring-volt focus:bg-white
+           disabled:bg-muted disabled:cursor-not-allowed;
   }
 
   .input-label {
-    @apply block text-caption font-medium text-muted-foreground mb-2;
+    @apply block text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-ink/70 mb-2.5;
   }
 
   .textarea-field {
@@ -425,6 +438,29 @@
 
   .animate-marquee {
     animation: marquee 30s linear infinite;
+  }
+
+  .animate-marquee-slow {
+    animation: marquee 46s linear infinite;
+  }
+
+  .animate-marquee-rev {
+    animation: marqueeRev 38s linear infinite;
+  }
+
+  @keyframes marqueeRev {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+
+  .text-stroke {
+    -webkit-text-stroke: 1.5px rgba(203, 251, 69, 0.55);
+    color: transparent;
+  }
+
+  .text-stroke-dark {
+    -webkit-text-stroke: 1.5px rgba(5, 11, 20, 0.28);
+    color: transparent;
   }
 
   /* Spotlight */
