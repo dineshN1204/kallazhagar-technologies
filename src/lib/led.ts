@@ -119,5 +119,5 @@ export function drawLED(led: CanvasRenderingContext2D, glow: CanvasRenderingCont
 }
 
 /** Expressions whose eyes stay centred (the gaze doesn't move them) */
-const FIXED: Expr[] = ["sleepy", "happy", "heart", "star", "load", "shy", "cross"];
+const FIXED: Expr[] = ["sleepy", "happy", "star", "load", "shy", "cross"];
 export const free = (n: Expr) => !FIXED.includes(n);

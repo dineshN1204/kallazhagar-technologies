@@ -12,9 +12,7 @@ export const TEXT = {
   welcome: "Welcome back, Mila",
   scene:
     "A sign-in card, Quiet spaces, Welcome back, with a small white robot called Pip peeking over its top edge. " +
-    "His LED eyes read along as an email is typed, cross out and shake no when the domain is missing, look away " +
-    "behind his hands while the password is typed, turn to stars over Sign in, spin while checking and become " +
-    "hearts when he says Welcome back, Mila.",
+    "His LED eyes turn to hearts while the email field is focused, and cover his face with his hands while the password field is focused.",
 };
 
 /** The gaze slides across the email as it is typed: from −2 dots to +1.4 dots over this many characters */

@@ -30,7 +30,7 @@ export function PipLogin() {
   /** Scene-px pointer position and when it last moved; -Infinity means "never", so the scripted loop plays until the first move */
   const pointerPos = useRef({ x: 740, y: 380, lastMoveAt: -Infinity });
 
-  /** Live focus, shared with the engine (built once, reads .current each frame) and with onKey/sync below */
+  /** Live focus, shared with the engine (built once, reads .current each frame) */
   const focusRef = useRef<"email" | "password" | null>(null);
   focusRef.current = focused;
 
@@ -48,6 +48,7 @@ export function PipLogin() {
     passwordField: HTMLElement;
     error: HTMLElement;
     button: HTMLElement;
+    focused: string;
   } | null>(null);
 
   const userName = (email.split("@")[0] || "").trim();
@@ -109,26 +110,6 @@ export function PipLogin() {
   /** Kill the pending signal timer on unmount */
   useEffect(() => () => window.clearTimeout(errorTimer.current), []);
 
-  const onKey = useCallback(
-    (e: KeyboardEvent) => {
-      const f = focusRef.current;
-      if (e.key === "Backspace") {
-        e.preventDefault();
-        if (f === "email") setEmail((s) => s.slice(0, -1));
-        else if (f === "password") setPassword((s) => s.slice(0, -1));
-        syncRef.current();
-        return;
-      }
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        if (f === "email") setEmail((s) => s + e.key);
-        else if (f === "password") setPassword((s) => s + e.key);
-        syncRef.current();
-      }
-    },
-    [],
-  );
-
   useEffect(() => {
     const root = stage.current;
     const scene = sceneRef.current;
@@ -149,6 +130,7 @@ export function PipLogin() {
       passwordField: part("passwordField"),
       error: part("error"),
       button: part("button"),
+      focused: s.focused,
     };
     const { dispose } = createEngine(
       root,
@@ -174,12 +156,12 @@ export function PipLogin() {
         button: part("button"),
         labels: [b1, b2, b3],
         spinner: part("spinner"),
-        focused: s.focused,
+        focusRef,
         reactForm: true,
         pointerPos: pointerPos.current,
-        focusRef,
         errorRef,
         scene,
+        focused: s.focused,
       },
       { rec: false, reduced: false, reactForm: true }
     );
@@ -209,16 +191,14 @@ export function PipLogin() {
     eye?.addEventListener("pointerdown", handleEye as unknown as EventListener);
     root.addEventListener("pointerdown", handlePointer as unknown as EventListener);
     addEventListener("pointermove", handleMove as unknown as EventListener);
-    addEventListener("keydown", onKey as unknown as EventListener);
     syncRef.current();
     return () => {
       dispose();
       eye?.removeEventListener("pointerdown", handleEye as unknown as EventListener);
       root.removeEventListener("pointerdown", handlePointer as unknown as EventListener);
       removeEventListener("pointermove", handleMove as unknown as EventListener);
-      removeEventListener("keydown", onKey as unknown as EventListener);
     };
-  }, [onKey, s.focused]);
+  }, [syncRef, s.focused]);
 
   const hand = (
     <div className={s.hand} data-part="hand">
@@ -287,6 +267,21 @@ export function PipLogin() {
             className={`${s.field} ${s.fieldEmail}`}
             data-part="emailField"
           >
+            <input
+              className={s.nativeInput}
+              type="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-label={TEXT.email}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                pointerPos.current.lastMoveAt = performance.now() / 1000;
+              }}
+              onFocus={() => setFocused("email")}
+              onBlur={() => setFocused(null)}
+            />
             <span className={s.label}>{TEXT.email}</span>
             <span className={s.value} data-part="emailValue" />
             <span className={s.caret} data-part="emailCaret" />
@@ -296,6 +291,21 @@ export function PipLogin() {
             className={`${s.field} ${s.fieldPassword}`}
             data-part="passwordField"
           >
+            <input
+              className={s.nativeInput}
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-label={TEXT.password}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                pointerPos.current.lastMoveAt = performance.now() / 1000;
+              }}
+              onFocus={() => setFocused("password")}
+              onBlur={() => setFocused(null)}
+            />
             <span className={s.label}>{TEXT.password}</span>
             <span className={s.value} data-part="passwordValue" />
             <span className={s.caret} data-part="passwordCaret" />

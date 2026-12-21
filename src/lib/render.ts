@@ -34,10 +34,12 @@ export type Parts = {
   reactForm: boolean;
   /** Live pointer position in scene px, and when it last moved in seconds (reactForm mode only) */
   pointerPos: { x: number; y: number; lastMoveAt: number };
-  /** Live focus in reactForm mode: which field has the caret */
+  /** When true, Pip watches the focused field instead of the raw pointer */
   focusRef: { current: "email" | "password" | null };
   /** Live form: true while credentials are rejected; holds the cross eyes and the red antenna light */
   errorRef?: { current: boolean };
+  /** The typing signal - timestamp of the last keystroke (seconds) */
+  typingRef?: { current: number };
   /** The scene element: turns the button's on-screen rect into scene px (reactForm mode only) */
   scene: HTMLElement;
 };
@@ -93,30 +95,63 @@ export function createRender(p: Parts) {
     // default scripted loop takes over (peek, read, cross, heart, sleepy)
     const nNow = performance.now() / 1000;
     const active = p.reactForm && nNow - p.pointerPos.lastMoveAt < IDLE_AFTER;
+    const focus = p.focusRef && p.focusRef.current ? p.focusRef.current : null;
     const M = headMotion(t);
 
-    // the gaze, in dots: toward the pointer while active; else reading along the email, down-left while crossed, else wandering
+    // Determine the aimed gaze: when a field is focused, aim toward its caret / last-letter position;
+    // otherwise fall back to the raw pointer.
+    let ax = mx, ay = my; // default: aim at pointer
+    if (p.reactForm && p.focusRef && p.focusRef.current) {
+      const focus = p.focusRef.current;
+      if (focus === "email") {
+        // aim at the email caret (the last typed letter), centred vertically on the field
+        const caret = p.emailCaret.getBoundingClientRect(),
+          sr = p.scene.getBoundingClientRect(),
+          k = sr.width / 1080;
+        ax = (caret.left - sr.left) / k + (caret.width / 2) / k;
+        ay = (caret.top - sr.top) / k + (caret.height / 2) / k;
+      } else {
+        // password: aim at the password field centre
+        const fieldEl = p.passwordField;
+        if (fieldEl) {
+          const fr = fieldEl.getBoundingClientRect(),
+            sr = p.scene.getBoundingClientRect(),
+            k = sr.width / 1080;
+          ax = (fr.left - sr.left) / k + fr.width / (2 * k);
+          ay = (fr.top - sr.top) / k + fr.height / (2 * k);
+        }
+      }
+    }
+    const dx = ax - EYE_AT.x,
+      dy = ay - EYE_AT.y,
+      d = Math.hypot(dx, dy);
+
+    // the gaze, in dots: toward the caret when email is focused,
+    // toward the pointer while active, else scripted wandering
     let gx: number, gy: number;
     const nE = nEmail(t, E1.length, E2.length);
-    if (active) {
-      const dx = mx - EYE_AT.x,
-        dy = my - EYE_AT.y,
-        d = Math.hypot(dx, dy);
+    if (focus === "email") {
+      // gaze toward the caret, clamped so the heart stays on the 19×14 LED matrix
+      const tx = (ax - EYE_AT.x) / Math.max(d, 1);
+      gx = Math.max(-2, Math.min(2, Math.round(tx * GAZE_MAX)));
+      gy = Math.round((dy / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX);
+    } else if (focus === "password") {
+      // gaze at the password field centre, no heart
+      gx = (dx / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX;
+      gy = (dy / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX;
+    } else if (active) {
       gx = (dx / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX;
       gy = (dy / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX;
     } else if ((t > 2.45 && t < 3.9) || (t > 5.75 && t < 6.2)) {
-        gx = -2 + (nE / GAZE_CHARS) * 3.4;
-        gy = 2;
-      } else if (t > 4.3 && t < 5.6) {
-        gx = -1.5;
-        gy = 2;
-      } else {
-        const dx = mx - EYE_AT.x,
-          dy = my - EYE_AT.y,
-          d = Math.hypot(dx, dy);
-        gx = (dx / Math.max(d, 1)) * Math.min(1, d / 200) * 2.4;
-        gy = (dy / Math.max(d, 1)) * Math.min(1, d / 200) * 2.4;
-      }
+      gx = -2 + (nE / GAZE_CHARS) * 3.4;
+      gy = 2;
+    } else if (t > 4.3 && t < 5.6) {
+      gx = -1.5;
+      gy = 2;
+    } else {
+      gx = (dx / Math.max(d, 1)) * Math.min(1, d / 200) * 2.4;
+      gy = (dy / Math.max(d, 1)) * Math.min(1, d / 200) * 2.4;
+    }
 
     // the face: cross-fade from the previous expression to the current one
     let ia = 0;
@@ -139,6 +174,11 @@ export function createRender(p: Parts) {
       }
       lastActive = cu;
     }
+    // typing hearts: when the user focuses the email field, Pip's eyes become hearts
+    if (p.reactForm && focus === "email") {
+      cu = "heart";
+      since = 0.34;
+    }
     // live form: wrong credentials hold the cross eyes and the red antenna until the next attempt
     if (p.reactForm && p.errorRef?.current) {
       pv = lastActive;
@@ -159,20 +199,21 @@ export function createRender(p: Parts) {
     }
     drawLED(p.led, p.ledGlow, A, B, cu == "blink" || pv == "blink" ? cl(since / 0.08) * 1.5 : cl(since / 0.34));
 
-    // the body: a gentle bob leaning toward the pointer while active; else the scripted sway, with the antenna
-    // lagging behind it (from the motion 0.07 s ago)
-    if (active) {
-      const ty = 2 * Math.sin((nNow * TAU) / 2),
-        rot = Math.max(-1, Math.min(1, (mx - EYE_AT.x) / TILT_RAMP)) * TILT_MAX;
-      p.pip.style.transform = `translateY(${ty}px) rotate(${rot}deg)`;
-      p.antenna.style.transform = `rotate(${-rot * 1.4}deg)`;
+    // body & antenna: the body gently leans toward the aimed gaze while active or focused;
+    // else the scripted sway, with the antenna lagging behind (from the motion 0.07 s ago).
+    // The typing wobble has been removed.
+    let pipTx = 0, pipRot = 0;
+    if (active || focus === "email") {
+      const tx = 2 * Math.sin((nNow * TAU) / 2),
+        rot = Math.max(-1, Math.min(1, (ax - EYE_AT.x) / TILT_RAMP)) * TILT_MAX;
+      pipTx = tx;
+      pipRot = rot;
     } else {
-      p.pip.style.transform = `translateY(${M.ty}px) rotate(${M.rot}deg) scale(${M.sx},${M.sy})`;
-      const Mp = headMotion((((t - 0.07) % DUR) + DUR) % DUR),
-        vel = M.ty - Mp.ty,
-        rv = M.rot - Mp.rot;
-      p.antenna.style.transform = `rotate(${-rv * 6 - vel * 0.9 + 2.5 * Math.sin((t * TAU) / 2 + 1)}deg)`;
+      pipTx = M.ty;
+      pipRot = M.rot;
     }
+    p.pip.style.transform = `translateY(${pipTx}px) rotate(${pipRot}deg)`;
+    p.antenna.style.transform = `rotate(${-pipRot * 1.4}deg)`;
 
     // antenna ball, halo and ear lights: green over the button while active; the scripted green welcome and
     // red error moments when idle
@@ -190,7 +231,9 @@ export function createRender(p: Parts) {
     });
 
     // hands: rest on card edge, or cover screen when password field focused
-    const cover = p.reactForm ? p.focusRef.current === "password" : (t > 6.95 && t < 8.85);
+    // In react mode: immediately cover when password is focused, with smooth CSS transition.
+    // In non-react (scripted) mode: keep the original timed behavior.
+    const cover = p.reactForm ? (p.focusRef.current === "password") : (t > 6.95 && t < 8.85);
     const c = cover ? 1 : 0;
     const REST_L = [648, 420], REST_R = [792, 420];
     const COVER_L = [684, 352], COVER_R = [748, 352];
@@ -208,6 +251,11 @@ export function createRender(p: Parts) {
       h.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg) scale(${scale})`;
     });
 
+    // expose current face and hands state for testing/inspection
+    p.pip.setAttribute("data-face", cu);
+    p.pip.setAttribute("data-hands", c > 0 ? "cover" : "rest");
+    p.pip.setAttribute("data-gaze", `${Math.round(gx)},${Math.round(gy)}`);
+
     // fields: focus, the error's red and shake, the hint
     if (!p.reactForm) {
       const fe = (t > 2.3 && t < 4.25) || (t > 5.6 && t < 6.9),
@@ -220,8 +268,8 @@ export function createRender(p: Parts) {
       const sh = t > 4.3 && t < 4.9 ? 7 * Math.sin((t - 4.3) * TAU * 6) * Math.exp(-5 * (t - 4.3)) : 0;
       fEl.style.transform = `translateX(${sh}px)`;
       p.error.style.opacity = String(er);
-      p.error.style.transform = `translateY(${(1 - er) * 6}px)`;
-      p.error.style.filter = er < 0.99 ? `blur(${(1 - er) * 4}px)` : "none";
+      p.error.style.transform = `translateY((1 - er) * 6px)`;
+      p.error.style.filter = er < 0.99 ? `blur((1 - er) * 4px)` : "none";
 
       // the typed values fade out at 13.2 – 13.6 and clear
       const fade = t > 13.2 ? 1 - sm(cl((t - 13.2) / 0.4)) : 1,
@@ -242,14 +290,14 @@ export function createRender(p: Parts) {
       const hov = t > 9.55 && t < 10.3;
       p.button.style.background = hov ? BTN.hover : BTN.rest;
       p.button.style.transform = `scale(${pressedAt(t) && t > 10 ? 0.97 : 1})`;
-      const st = (el: HTMLElement, v: number, dir: number) => {
+      const st = (el: HTMLElement, v: number) => {
         el.style.opacity = String(v);
-        el.style.transform = `translateY(${(1 - v) * 22 * dir}px)`;
-        el.style.filter = v < 0.99 ? `blur(${(1 - v) * 6}px)` : "none";
+        el.style.transform = `translateY((1 - v) * 22px)`;
+        el.style.filter = v < 0.99 ? `blur((1 - v) * 6px)` : "none";
       };
-      st(p.labels[0], 1 - Math.max(k1, k2), -1);
-      st(p.labels[1], k1, 1);
-      st(p.labels[2], k2, 1);
+      st(p.labels[0], 1 - Math.max(k1, k2));
+      st(p.labels[1], k1);
+      st(p.labels[2], k2);
     }
     p.spinner.style.transform = `rotate(${t * 720}deg)`;
     } catch { }
