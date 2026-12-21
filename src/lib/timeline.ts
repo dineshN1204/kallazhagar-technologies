@@ -85,6 +85,13 @@ export function nEmail(t: number, e1: number, e2: number) {
 /** How many password dots show: one each 0.15 s from 7.25 */
 export const nPassword = (t: number) => (t < 7.25 ? 0 : Math.min(PWN, Math.floor((t - 7.25) / 0.15) + 1));
 
+/** Each typing run in the loop: [start, end, key period] s — email part one, email part two, password dots */
+const VIBES: [number, number, number][] = [
+  [2.5, 3.75, 0.12],
+  [5.75, 6.15, 0.13],
+  [7.25, 8.35, 0.15],
+];
+
 /** Pip's body: a 2-s bob, leaning toward the cursor, and every beat's hop, shake, nod, rise, jump and sink */
 export function headMotion(t: number) {
   let ty = 2 * Math.sin((t * TAU) / 2),
@@ -94,10 +101,12 @@ export function headMotion(t: number) {
   const [mx, my] = cursorAt(t),
     on = mx < 1080 && my < 1100;
   rot = (on ? Math.max(-1, Math.min(1, (mx - 740) / 400)) : Math.sin((t * TAU) / 7) * 0.6) * 5;
-  // a little hop on each typed key
-  if ((t > 2.5 && t < 3.75) || (t > 5.75 && t < 6.15)) {
-    const kk = (t - (t < 5 ? 2.5 : 5.75)) / 0.12;
-    ty += -3 * Math.max(0, Math.sin(kk * Math.PI));
+  // a small up-down vibrate over each typing run: one smooth oscillator per run, ramped in/out with envelopes
+  // so it never snaps at the boundaries; the sine period matches the key cadence so each key lands a zero-crossing
+  for (const [v0, v1, P] of VIBES) {
+    if (t < v0 - 0.15 || t > v1 + 0.25) continue;
+    const env = sm(cl((t - v0) / 0.15)) * (1 - sm(cl((t - v1) / 0.25)));
+    ty += 2 * Math.sin((TAU * (t - v0)) / P) * env;
   }
   // shakes "no"
   if (t > 4.3 && t < 5.4) {

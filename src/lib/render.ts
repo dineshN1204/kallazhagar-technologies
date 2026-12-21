@@ -20,10 +20,11 @@ export type Parts = {
   hands: [HTMLElement, HTMLElement];
   emailField: HTMLElement;
   passwordField: HTMLElement;
-  emailValue: HTMLElement;
-  passwordValue: HTMLElement;
-  emailCaret: HTMLElement;
-  passwordCaret: HTMLElement;
+  /** Scripted-demo-only parts (non-React field text/carets); optional because the live form drives its own inputs */
+  emailValue?: HTMLElement;
+  passwordValue?: HTMLElement;
+  emailCaret?: HTMLElement;
+  passwordCaret?: HTMLElement;
   error: HTMLElement;
   button: HTMLElement;
   labels: [HTMLElement, HTMLElement, HTMLElement];
@@ -32,14 +33,17 @@ export type Parts = {
   focused: string;
   /** When true, React owns the form fields/button and render() skips writing them */
   reactForm: boolean;
+  /** The native inputs (reactForm mode): Pip's eyes track their live caret position */
+  emailInput?: HTMLInputElement;
+  passwordInput?: HTMLInputElement;
   /** Live pointer position in scene px, and when it last moved in seconds (reactForm mode only) */
   pointerPos: { x: number; y: number; lastMoveAt: number };
   /** When true, Pip watches the focused field instead of the raw pointer */
   focusRef: { current: "email" | "password" | null };
   /** Live form: true while credentials are rejected; holds the cross eyes and the red antenna light */
   errorRef?: { current: boolean };
-  /** The typing signal - timestamp of the last keystroke (seconds) */
-  typingRef?: { current: number };
+  /** The typing signal - timestamps of recent keystrokes (seconds, newest last); summed into a smooth wobble */
+  typingRef?: { current: number[] };
   /** The scene element: turns the button's on-screen rect into scene px (reactForm mode only) */
   scene: HTMLElement;
 };
@@ -71,6 +75,18 @@ export function createRender(p: Parts) {
   const E1 = TEXT.e1,
     E2 = TEXT.e2,
     EMAIL = E1 + E2;
+  /** Offscreen context for measuring how wide the typed text is, so the gaze can aim at the live caret */
+  const mCtx = document.createElement("canvas").getContext("2d");
+  /** Scene-px position of the input's caret: after the padding, then the width of the typed text (dots when masked) */
+  const caretAt = (input: HTMLInputElement, sr: DOMRect, k: number): [number, number] | null => {
+    const fr = input.getBoundingClientRect(),
+      cs = getComputedStyle(input),
+      sel = input.selectionStart ?? input.value.length,
+      shown = input.type === "password" ? "•".repeat(sel) : input.value.slice(0, sel);
+    mCtx && (mCtx.font = cs.fontSize + " " + cs.fontFamily);
+    const w = mCtx ? mCtx.measureText(shown).width : shown.length * 9.5;
+    return [(fr.left - sr.left) / k + parseFloat(cs.paddingLeft) + w, (fr.top - sr.top) / k + fr.height / (2 * k)];
+  };
   /** The expression last shown in active mode, so every live switch cross-fades from the state really on screen */
   let lastActive: Expr = "idle";
   /** Is the pointer over the Sign in button, in scene px */
@@ -102,24 +118,11 @@ export function createRender(p: Parts) {
     // otherwise fall back to the raw pointer.
     let ax = mx, ay = my; // default: aim at pointer
     if (p.reactForm && p.focusRef && p.focusRef.current) {
-      const focus = p.focusRef.current;
-      if (focus === "email") {
-        // aim at the email caret (the last typed letter), centred vertically on the field
-        const caret = p.emailCaret.getBoundingClientRect(),
-          sr = p.scene.getBoundingClientRect(),
-          k = sr.width / 1080;
-        ax = (caret.left - sr.left) / k + (caret.width / 2) / k;
-        ay = (caret.top - sr.top) / k + (caret.height / 2) / k;
-      } else {
-        // password: aim at the password field centre
-        const fieldEl = p.passwordField;
-        if (fieldEl) {
-          const fr = fieldEl.getBoundingClientRect(),
-            sr = p.scene.getBoundingClientRect(),
-            k = sr.width / 1080;
-          ax = (fr.left - sr.left) / k + fr.width / (2 * k);
-          ay = (fr.top - sr.top) / k + fr.height / (2 * k);
-        }
+      // aim at the focused input's live caret — Pip watches the last typed character (or wherever the caret is clicked to)
+      const input = p.focusRef.current === "email" ? p.emailInput : p.passwordInput;
+      if (input) {
+        const pos = caretAt(input, p.scene.getBoundingClientRect(), p.scene.getBoundingClientRect().width / 1080);
+        if (pos) [ax, ay] = pos;
       }
     }
     const dx = ax - EYE_AT.x,
@@ -136,7 +139,7 @@ export function createRender(p: Parts) {
       gx = Math.max(-2, Math.min(2, Math.round(tx * GAZE_MAX)));
       gy = Math.round((dy / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX);
     } else if (focus === "password") {
-      // gaze at the password field centre, no heart
+      // gaze at the password caret, no heart
       gx = (dx / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX;
       gy = (dy / Math.max(d, 1)) * Math.min(1, d / GAZE_RAMP) * GAZE_MAX;
     } else if (active) {
@@ -199,15 +202,25 @@ export function createRender(p: Parts) {
     }
     drawLED(p.led, p.ledGlow, A, B, cu == "blink" || pv == "blink" ? cl(since / 0.08) * 1.5 : cl(since / 0.34));
 
-    // body & antenna: the body gently leans toward the aimed gaze while active or focused;
-    // else the scripted sway, with the antenna lagging behind (from the motion 0.07 s ago).
-    // The typing wobble has been removed.
+    // body & antenna: the body gently leans toward the aimed gaze while active or focused, with a typing vobble on
+    // recent keystrokes; else the scripted sway, with the antenna lagging behind (from the motion 0.07 s ago).
     let pipTx = 0, pipRot = 0;
     if (active || focus === "email") {
       const tx = 2 * Math.sin((nNow * TAU) / 2),
         rot = Math.max(-1, Math.min(1, (ax - EYE_AT.x) / TILT_RAMP)) * TILT_MAX;
       pipTx = tx;
       pipRot = rot;
+      // typing vibrate: every recent keystroke adds a decaying damped sine; overlapping keys sum into a
+      // continuous wobble that settles smoothly when typing stops — no hard stop, no re-trigger snap
+      const keys = p.typingRef?.current;
+      if (keys && keys.length) {
+        for (let i = keys.length - 1; i >= 0; i--) {
+          const sk = nNow - keys[i];
+          if (sk > 0.5) break;
+          if (sk < 0) continue;
+          pipTx += 1.3 * Math.exp(-sk / 0.09) * Math.sin(TAU * sk / 0.2);
+        }
+      }
     } else {
       pipTx = M.ty;
       pipRot = M.rot;
@@ -271,16 +284,18 @@ export function createRender(p: Parts) {
       p.error.style.transform = `translateY((1 - er) * 6px)`;
       p.error.style.filter = er < 0.99 ? `blur((1 - er) * 4px)` : "none";
 
-      // the typed values fade out at 13.2 – 13.6 and clear
-      const fade = t > 13.2 ? 1 - sm(cl((t - 13.2) / 0.4)) : 1,
-        clear = t > 13.6;
-      p.emailValue.textContent = clear ? "" : EMAIL.slice(0, nE);
-      p.emailValue.style.opacity = String(fade);
-      p.passwordValue.textContent = clear ? "" : "•".repeat(nPassword(t));
-      p.passwordValue.style.opacity = String(fade);
-      const blinkC = Math.floor(t * 2.5) % 2 == 0;
-      p.emailCaret.style.opacity = fe && blinkC ? "1" : "0";
-      p.passwordCaret.style.opacity = fp && blinkC ? "1" : "0";
+      // the typed values fade out at 13.2 – 13.6 and clear (scripted demo only; the live form owns its inputs)
+      if (p.emailValue && p.passwordValue && p.emailCaret && p.passwordCaret) {
+        const fade = t > 13.2 ? 1 - sm(cl((t - 13.2) / 0.4)) : 1,
+          clear = t > 13.6;
+        p.emailValue.textContent = clear ? "" : EMAIL.slice(0, nE);
+        p.emailValue.style.opacity = String(fade);
+        p.passwordValue.textContent = clear ? "" : "•".repeat(nPassword(t));
+        p.passwordValue.style.opacity = String(fade);
+        const blinkC = Math.floor(t * 2.5) % 2 == 0;
+        p.emailCaret.style.opacity = fe && blinkC ? "1" : "0";
+        p.passwordCaret.style.opacity = fp && blinkC ? "1" : "0";
+      }
     }
 
     // the button: Sign in → Checking → Welcome back, {name}

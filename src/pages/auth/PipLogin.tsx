@@ -39,11 +39,17 @@ export function PipLogin() {
   /** Auto-clear timer: the red signal shows for 3 s, then Pip returns to the default dotted eyes */
   const errorTimer = useRef(0);
 
+  /** Recent keystroke timestamps in the real form (seconds, newest last); the engine sums them into Pip's typing wobble */
+  const typingRef = useRef<number[]>([]);
+  /** Record a keystroke: push now, drop anything older than 0.6 s, cap at 8 entries */
+  const noteKey = () => {
+    const now = performance.now() / 1000,
+      keys = typingRef.current;
+    keys.push(now);
+    while (keys.length > 8 || now - keys[0] > 0.6) keys.shift();
+  };
+
   const formRefs = useRef<{
-    emailValue: HTMLElement;
-    passwordValue: HTMLElement;
-    emailCaret: HTMLElement;
-    passwordCaret: HTMLElement;
     emailField: HTMLElement;
     passwordField: HTMLElement;
     error: HTMLElement;
@@ -54,24 +60,20 @@ export function PipLogin() {
   const userName = (email.split("@")[0] || "").trim();
   const welcomeText = userName ? `Welcome back, ${userName}` : "Welcome back";
 
-  /** Sync React state into the DOM spans the animation loop no longer touches */
+  /** Sync React state into the DOM parts the animation loop does not own: the focus rings, the error line, the button label.
+      The field text itself is owned by the native inputs (controlled by React state). */
   const sync = useCallback(() => {
     if (!formRefs.current) return;
-    const { emailValue, passwordValue, emailField, passwordField, emailCaret, passwordCaret, error: errEl, button } =
-      formRefs.current;
-    emailValue.textContent = email;
-    passwordValue.textContent = showPassword ? password : "•".repeat(password.length);
+    const { emailField, passwordField, error: errEl, button } = formRefs.current;
     const f = focused;
     emailField.classList.toggle(s.focused, f === "email");
     passwordField.classList.toggle(s.focused, f === "password");
-    emailCaret.classList.toggle(s.caretOn, f === "email");
-    passwordCaret.classList.toggle(s.caretOn, f === "password");
     const err = error.length > 0;
     errEl.style.opacity = err ? "1" : "0";
     errEl.style.transform = err ? "translateY(0)" : "translateY(6px)";
     errEl.style.filter = err ? "none" : "blur(4px)";
     button.textContent = submitting ? "Checking" : "Sign in";
-  }, [email, password, showPassword, error, submitting, focused, s.focused, s.caretOn]);
+  }, [error, submitting, focused, s.focused]);
 
   useEffect(sync, [sync]);
 
@@ -122,10 +124,6 @@ export function PipLogin() {
     const [handL, handR] = partsAll("hand");
     const [b1, b2, b3] = partsAll("label");
     formRefs.current = {
-      emailValue: part("emailValue"),
-      passwordValue: part("passwordValue"),
-      emailCaret: part("emailCaret"),
-      passwordCaret: part("passwordCaret"),
       emailField: part("emailField"),
       passwordField: part("passwordField"),
       error: part("error"),
@@ -148,10 +146,8 @@ export function PipLogin() {
         hands: [handL, handR],
         emailField: part("emailField"),
         passwordField: part("passwordField"),
-        emailValue: part("emailValue"),
-        passwordValue: part("passwordValue"),
-        emailCaret: part("emailCaret"),
-        passwordCaret: part("passwordCaret"),
+        emailInput: part<HTMLInputElement>("emailInput"),
+        passwordInput: part<HTMLInputElement>("passwordInput"),
         error: part("error"),
         button: part("button"),
         labels: [b1, b2, b3],
@@ -160,6 +156,7 @@ export function PipLogin() {
         reactForm: true,
         pointerPos: pointerPos.current,
         errorRef,
+        typingRef,
         scene,
         focused: s.focused,
       },
@@ -269,6 +266,7 @@ export function PipLogin() {
           >
             <input
               className={s.nativeInput}
+              data-part="emailInput"
               type="email"
               autoComplete="username"
               autoCapitalize="none"
@@ -278,13 +276,12 @@ export function PipLogin() {
               onChange={(e) => {
                 setEmail(e.target.value);
                 pointerPos.current.lastMoveAt = performance.now() / 1000;
+                noteKey();
               }}
               onFocus={() => setFocused("email")}
               onBlur={() => setFocused(null)}
             />
             <span className={s.label}>{TEXT.email}</span>
-            <span className={s.value} data-part="emailValue" />
-            <span className={s.caret} data-part="emailCaret" />
             <span className={s.error} data-part="error">{error || TEXT.error}</span>
           </div>
           <div
@@ -293,6 +290,7 @@ export function PipLogin() {
           >
             <input
               className={s.nativeInput}
+              data-part="passwordInput"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               autoCapitalize="none"
@@ -302,13 +300,12 @@ export function PipLogin() {
               onChange={(e) => {
                 setPassword(e.target.value);
                 pointerPos.current.lastMoveAt = performance.now() / 1000;
+                noteKey();
               }}
               onFocus={() => setFocused("password")}
               onBlur={() => setFocused(null)}
             />
             <span className={s.label}>{TEXT.password}</span>
-            <span className={s.value} data-part="passwordValue" />
-            <span className={s.caret} data-part="passwordCaret" />
             <span className={s.error} data-part="error">{error || TEXT.error}</span>
             <button
               type="button"

@@ -33,18 +33,20 @@ export function createLive(p: Parts, scene: HTMLElement) {
   };
   const now = () => performance.now() / 1000;
   const checkEmail = () => {
-    const v = p.emailValue.textContent ?? "";
+    const v = p.emailValue?.textContent ?? "";
     if (v && !EMAIL_OK.test(v)) LV.err = now();
   };
 
   const onMove = (e: PointerEvent) => {
     if (!live) {
       live = true;
-      p.emailValue.textContent = "";
-      p.passwordValue.textContent = "";
-      // the loop may have been fading them out
-      p.emailValue.style.opacity = "1";
-      p.passwordValue.style.opacity = "1";
+      if (p.emailValue && p.passwordValue) {
+        p.emailValue.textContent = "";
+        p.passwordValue.textContent = "";
+        // the loop may have been fading them out
+        p.emailValue.style.opacity = "1";
+        p.passwordValue.style.opacity = "1";
+      }
     }
     [LV.x, LV.y] = toScene(e);
     LV.last = now();
@@ -69,6 +71,7 @@ export function createLive(p: Parts, scene: HTMLElement) {
     LV.typing = n;
     LV.last = n;
     const el = focusF == "fe" ? p.emailValue : p.passwordValue;
+    if (!el) return; // live mode needs the field value parts; without them there is nothing to type into
     const v = el.textContent ?? "";
     if (e.key == "Backspace") el.textContent = v.slice(0, -1);
     else if (e.key == "Tab") {
@@ -84,8 +87,8 @@ export function createLive(p: Parts, scene: HTMLElement) {
     p.emailField.classList.toggle(p.focused, focusF == "fe");
     p.passwordField.classList.toggle(p.focused, focusF == "fp");
     const bl = Math.floor(n * 2.5) % 2 == 0;
-    p.emailCaret.style.opacity = focusF == "fe" && bl ? "1" : "0";
-    p.passwordCaret.style.opacity = focusF == "fp" && bl ? "1" : "0";
+    p.emailCaret?.style.setProperty("opacity", focusF == "fe" && bl ? "1" : "0");
+    p.passwordCaret?.style.setProperty("opacity", focusF == "fp" && bl ? "1" : "0");
     const dx = LV.x - EYE_AT.x,
       dy = LV.y - EYE_AT.y,
       d = Math.hypot(dx, dy);
@@ -94,7 +97,7 @@ export function createLive(p: Parts, scene: HTMLElement) {
     const over = inside(p.button, LV.x, LV.y),
       tu = n - LV.tap,
       cover = focusF == "fp";
-    const typed = (p.emailValue.textContent ?? "").length;
+    const typed = (p.emailValue?.textContent ?? "").length;
     if (focusF == "fe" && n - LV.typing < 1.2) {
       gx = -2 + Math.min(1, typed / 16) * 3.2;
       gy = 2;
