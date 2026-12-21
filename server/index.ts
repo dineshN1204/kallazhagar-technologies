@@ -69,25 +69,52 @@ function rateLimit(endpoint: string, max: number) {
 --------------------------------------------------------------*/
 type Authed = { userId: string; email: string | null; role: string | null };
 
+// In-flight auth lookups keyed by token — same token hitting multiple endpoints (e.g.
+// page load + role fetch) resolves once instead of N roundtrips.
+const authInFlight = new Map<string, Promise<Authed | null>>();
+const AUTH_CACHE_MS = 60_000;
+const authCache = new Map<string, { at: number; value: Authed | null }>();
+
+async function resolveAuthed(token: string): Promise<Authed | null> {
+  const cached = authCache.get(token);
+  if (cached && Date.now() - cached.at < AUTH_CACHE_MS) return cached.value;
+
+  let p = authInFlight.get(token);
+  if (!p) {
+    p = (async () => {
+      const { data: { user }, error } = await supabase.auth.getUser(token);
+      if (error || !user) return null;
+      const { data: profile } = await supabase
+        .from('admin_profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+      return { userId: user.id, email: user.email ?? null, role: profile?.role ?? null } as Authed;
+    })();
+    authInFlight.set(token, p);
+    p.finally(() => authInFlight.delete(token));
+  }
+  try {
+    const value = await p;
+    authCache.set(token, { at: Date.now(), value });
+    return value;
+  } catch {
+    return null;
+  }
+}
+
 async function requireAuth(req: express.Request): Promise<Authed | null> {
   const header = req.headers.authorization;
   if (!header?.startsWith('Bearer ')) return null;
   const token = header.slice(7);
-  const { data: { user }, error } = await supabase.auth.getUser(token);
-  if (error || !user) return null;
-  const { data: profile } = await supabase
-    .from('admin_profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-  return { userId: user.id, email: user.email, role: profile?.role ?? null };
+  return resolveAuthed(token);
 }
 
 function requireRole(allowed: string[]) {
   return async (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const authed = await requireAuth(req);
     if (!authed) return res.status(401).json({ ok: false, error: 'Unauthorized' });
-    if (!allowed.includes(authed.role)) {
+    if (!allowed.includes(authed.role ?? '')) {
       return res.status(403).json({ ok: false, error: 'Forbidden' });
     }
     (req as any).authed = authed;
@@ -200,8 +227,14 @@ app.post(
     // Best-effort email notification — never blocks enquiry persistence
     try {
       const { html, text, subject } = generateEnquiryEmail({
-        name, email, company, phone, service, budget,
-        description, preferred_contact_method,
+        name,
+        email,
+        company: company ?? null,
+        phone: phone ?? null,
+        service,
+        budget: budget ?? null,
+        description,
+        preferred_contact_method,
       });
       const emailRes = await sendEnquiryEmail({
         to: process.env.RESEND_TO || 'kallatech23@gmail.com',
@@ -220,7 +253,7 @@ app.post(
   }
 );
 
-app.get('/api/ai/status', (req, res) => {
+app.get('/api/ai/status', (_req, res) => {
   res.json({
     configured: !!process.env.AI_API_KEY && !!process.env.AI_BASE_URL,
     enabled: process.env.AI_ENABLED !== 'false',
@@ -289,7 +322,7 @@ function urlset(urls: { loc: string; lastmod?: string; changefreq?: string; prio
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</urlset>\n`;
 }
 
-app.get('/sitemap.xml', async (req, res) => {
+app.get('/sitemap.xml', async (_req, res) => {
   try {
     const [services, projects, posts] = await Promise.all([
       supabase.from('services').select('slug, updated_at').eq('published', true),
@@ -329,7 +362,7 @@ app.get('/sitemap.xml', async (req, res) => {
 /*--------------------------------------------------------------
   Robots.txt
 --------------------------------------------------------------*/
-app.get('/robots.txt', (req, res) => {
+app.get('/robots.txt', (_req, res) => {
   res.set('Content-Type', 'text/plain');
   res.send(
     `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`
@@ -382,19 +415,9 @@ app.get('/api/auth/role', async (req, res) => {
       return res.status(401).json({ role: null });
     }
     const token = authHeader.slice(7);
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-      return res.status(401).json({ role: null });
-    }
-    const { data, error } = await supabase
-      .from('admin_profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-    if (error) {
-      return res.json({ role: null });
-    }
-    res.json({ role: (data as any)?.role ?? null });
+    const authed = await resolveAuthed(token);
+    if (!authed) return res.status(401).json({ role: null });
+    res.json({ role: authed.role });
   } catch {
     res.json({ role: null });
   }
@@ -509,14 +532,30 @@ app.patch(
 app.get(
   '/api/admin/stats',
   requireRole(['owner', 'administrator', 'editor', 'sales']),
-  async (req, res) => {
+  async (_req, res) => {
     try {
-      const { data: enquiries, error: eErr } = await supabase
-        .from('enquiries')
-        .select('id, name, email, service, status, created_at, lead_attribution(utm_source)')
-        .order('created_at', { ascending: false });
+      const [
+        { data: enquiries, error: eErr },
+        { data: services, error: sErr },
+        { data: projects, error: pErr },
+        { data: posts, error: poErr },
+        { data: activity, error: aErr },
+      ] = await Promise.all([
+        supabase
+          .from('enquiries')
+          .select('id, name, email, service, status, created_at, lead_attribution(utm_source)')
+          .order('created_at', { ascending: false }),
+        supabase.from('services').select('published'),
+        supabase.from('portfolio_projects').select('published'),
+        supabase.from('blog_posts').select('published'),
+        supabase.from('audit_logs').select('action, target_type, target_id, summary, created_at').order('created_at', { ascending: false }).limit(10),
+      ]);
 
       if (eErr) return res.status(500).json({ ok: false, error: 'Could not load enquiries' });
+      if (sErr) return res.status(500).json({ ok: false, error: 'Could not load services' });
+      if (pErr) return res.status(500).json({ ok: false, error: 'Could not load projects' });
+      if (poErr) return res.status(500).json({ ok: false, error: 'Could not load posts' });
+      if (aErr) return res.status(500).json({ ok: false, error: 'Could not load activity' });
 
       const byStatus: Record<string, number> = {};
       const leadSources: Record<string, number> = {};
@@ -535,12 +574,6 @@ app.get(
         leadSources[src] = (leadSources[src] || 0) + 1;
       }
 
-      const [{ data: services }, { data: projects }, { data: posts }] = await Promise.all([
-        supabase.from('services').select('published'),
-        supabase.from('portfolio_projects').select('published'),
-        supabase.from('blog_posts').select('published'),
-      ]);
-
       const contentCounts = {
         services: {
           total: (services ?? []).length,
@@ -558,14 +591,6 @@ app.get(
           draft: (posts ?? []).filter((p: any) => !p.published).length,
         },
       };
-
-      const { data: activity, error: aErr } = await supabase
-        .from('audit_logs')
-        .select('action, target_type, target_id, summary, created_at')
-        .order('created_at', { ascending: false })
-        .limit(10);
-
-      if (aErr) return res.status(500).json({ ok: false, error: 'Could not load activity' });
 
       return res.json({
         ok: true,

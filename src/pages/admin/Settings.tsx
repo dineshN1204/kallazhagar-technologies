@@ -97,39 +97,28 @@ export default function Settings() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <nav className="bg-navy text-white">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/admin" className="font-display font-bold text-xl">Kallazhagar — Admin</Link>
-          <div className="flex items-center gap-4 text-sm">
-            <Link to="/admin" className="text-indigo-200 hover:text-white">Dashboard</Link>
-            <Link to="/admin/settings" className="text-white hover:text-indigo-200 transition">Settings</Link>
+    <section className="py-12 px-6">
+      <div className="max-w-2xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-navy mb-2">Site Settings</h1>
+            <p className="text-slate-600">Manage public contact details, social links and footer text. No secrets are stored here.</p>
           </div>
+          <Link to="/admin" className="btn-secondary">← Back to Dashboard</Link>
         </div>
-      </nav>
 
-      <section className="py-12 px-6">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-display font-bold text-navy mb-2">Site Settings</h1>
-              <p className="text-slate-600">Manage public contact details, social links and footer text. No secrets are stored here.</p>
-            </div>
-            <Link to="/admin" className="btn-secondary">← Back to Dashboard</Link>
+        {error && (
+          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            {error}
           </div>
+        )}
+        {success && (
+          <div className="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-900 text-sm font-medium">
+            {success}
+          </div>
+        )}
 
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-900 text-sm font-medium">
-              {success}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-2xl border border-slate-200">
+        <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-2xl border border-slate-200">
             <fieldset>
               <legend className="text-lg font-semibold text-navy mb-6">Contact Details</legend>
               <div className="grid md:grid-cols-2 gap-6">
@@ -251,6 +240,5 @@ export default function Settings() {
           </form>
         </div>
       </section>
-    </div>
   );
 }

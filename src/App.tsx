@@ -12,7 +12,7 @@ import Contact from './pages/Contact';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
-import Login from './pages/auth/Login';
+import { PipLogin } from './pages/auth/PipLogin';
 import { AdminNav } from './components/layout/admin-nav';
 import Overview from './pages/admin/Overview';
 import Enquiries from './pages/admin/Enquiries';
@@ -27,9 +27,18 @@ import Settings from './pages/admin/Settings';
 import ChatWidget from './components/chat/ChatWidget';
 
 function AdminLayout() {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, loading, roleLoaded } = useAuth();
   if (loading) return null;
-  if (!user || !isAdmin()) return <Navigate to="/auth/login" replace />;
+  if (!user) return <Navigate to="/auth/login" replace />;
+  // Role check in flight — show a spinner instead of bouncing back to login.
+  if (!roleLoaded) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent" />
+      </div>
+    );
+  }
+  if (!isAdmin()) return <Navigate to="/auth/login" replace />;
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav />
@@ -55,7 +64,7 @@ export default function App() {
       <Route path="/contact" element={<Contact />} />
       <Route path="/privacy-policy" element={<Privacy />} />
       <Route path="/terms-and-conditions" element={<Terms />} />
-      <Route path="/auth/login" element={<Login />} />
+      <Route path="/auth/login" element={<PipLogin />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Overview />} />
         <Route path="enquiries" element={<Enquiries />} />

@@ -1,0 +1,15 @@
+- generic [active]:
+  - generic:
+    - img "A sign-in card, Quiet spaces, Welcome back, with a small white robot called Pip peeking over its top edge. His LED eyes read along as an email is typed, cross out and shake no when the domain is missing, look away behind his hands while the password is typed, turn to stars over Sign in, spin while checking and become hearts when he says Welcome back, Mila." [ref=e1]:
+      - generic [ref=e23]:
+        - generic [ref=e24]: Quiet spaces
+        - heading "Welcome back" [level=1] [ref=e25]
+        - generic [ref=e26]:
+          - generic [ref=e27]: Email
+          - generic [ref=e29]: Add the domain
+        - generic [ref=e30]:
+          - generic [ref=e31]: Password
+          - generic [ref=e33]: Add the domain
+          - button "Show password" [ref=e34] [cursor=pointer]
+        - generic [ref=e37]: Sign in
+    - button "Open chat assistant" [ref=e51] [cursor=pointer]

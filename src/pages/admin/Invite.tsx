@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/client';
 
 export default function Invite() {
   const [email, setEmail] = useState('');
@@ -36,13 +36,9 @@ export default function Invite() {
   };
 
   async function getSessionToken(): Promise<string> {
-    // Best-effort: read the Supabase session token from client auth
-    const sb = createClient(
-      import.meta.env.VITE_SUPABASE_URL!,
-      import.meta.env.VITE_SUPABASE_KEY!
-    );
-    const { data: { session } } = await sb.auth.getSession();
-    return session?.access_token ?? '';
+    const sb = createClient();
+    const { data } = await sb.auth.getSession();
+    return data.session?.access_token ?? '';
   }
 
   const roles: { value: 'owner' | 'administrator' | 'editor' | 'sales'; label: string }[] = [

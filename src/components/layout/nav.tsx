@@ -18,19 +18,18 @@ export function Nav() {
   const isActive = (href: string) => location.pathname === href;
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-indigo-500/30 bg-navy/90 backdrop-blur-md relative">
-      <div className="absolute inset-0 w-full h-full bg-[linear-gradient(to_right,_transparent_0%,rgba(98,91,255,0.06)_50%,transparent_100%)] pointer-events-none -z-10"/>
+    <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md relative">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between relative z-10">
-        <Link to="/" className="font-display font-bold text-xl text-white tracking-tight">
-          K<span className="text-cyan-400">k</span>allazhagar Technologies
+        <Link to="/" className="font-display font-bold text-2xl text-foreground tracking-tight">
+          <span className="text-accent">K</span>allazhagar <span className="text-accent">T</span>echnologies
         </Link>
-        <div className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
           {navLinks.map((l) => (
             <Link
               key={l.href}
               to={l.href}
               onClick={handleLinkClick}
-              className={`transition ${isActive(l.href) ? 'text-white' : 'text-slate-300 hover:text-white'}`}
+              className={`transition ${isActive(l.href) ? 'nav-link-active' : 'nav-link'} hover:text-foreground`}
             >
               {l.label}
             </Link>
@@ -41,7 +40,7 @@ export function Nav() {
         </div>
         <button
           onClick={() => setOpen((o) => !o)}
-          className="md:hidden p-2 text-slate-300 hover:text-white transition"
+          className="md:hidden p-2 text-muted-foreground hover:text-foreground transition"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
         >
@@ -49,14 +48,14 @@ export function Nav() {
         </button>
       </div>
       {open && (
-        <div className="md:hidden bg-navy border-b border-indigo-500/30">
+        <div className="md:hidden bg-background border-b border-border">
           <div className="px-6 py-4 space-y-3">
             {navLinks.map((l) => (
               <Link
                 key={l.href}
                 to={l.href}
                 onClick={handleLinkClick}
-                className={`block text-sm py-2 transition ${isActive(l.href) ? 'text-indigo-400' : 'text-slate-300 hover:text-white'}`}
+                className={`block text-sm py-2 transition ${isActive(l.href) ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {l.label}
               </Link>
@@ -64,7 +63,7 @@ export function Nav() {
             <Link
               to="/contact"
               onClick={handleLinkClick}
-              className="block text-sm text-white py-2 px-4 rounded-lg border border-indigo-500/50 hover:bg-indigo-500/20 transition w-fit"
+              className="block text-sm text-center py-2 px-4 rounded-xl border border-border bg-white text-accent font-semibold hover:bg-accent hover:text-on-accent transition w-fit"
             >
               Start a Project
             </Link>

@@ -30,8 +30,8 @@ export default {
         ring: '#625BFF',
       },
       fontFamily: {
-        sans: ['Montserrat', 'sans-serif'],
-        display: ['Cormorant', 'sans-serif'],
+        sans: ['Inter', 'sans-serif'],
+        display: ['Space Grotesk', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       fontSize: {

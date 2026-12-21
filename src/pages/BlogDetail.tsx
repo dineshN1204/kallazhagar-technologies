@@ -3,8 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import PageSEO from '@/components/seo/PageSEO';
 import { canonicalUrl, articleSchema } from '@/lib/seo';
 import { Nav } from '@/components/layout/nav';
+import { Footer } from '@/components/layout/footer';
 import { getPostBySlug, getPublishedPosts } from '@/lib/data';
-import { ArrowRight, Mail, Linkedin, Facebook, Twitter } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 const categoryNames: Record<string, string> = {
   '11111111-1111-1111-1111-111111111101': 'Web Development',
@@ -65,23 +66,29 @@ export default function BlogDetail() {
 
   if (post === null) {
     return (
-      <div className="min-h-screen bg-navy text-white p-6">
+      <div className="min-h-screen bg-background text-foreground">
         <PageSEO title="Article | Kallazhagar Technologies" description="Blog article." path="/blog" type="article" />
         <Nav />
-        <p className="text-slate-400">Loading article…</p>
+        <section className="py-24 px-6">
+          <div className="max-w-7xl mx-auto text-center">
+            <p className="text-slate-600">Loading article…</p>
+          </div>
+        </section>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-navy text-white p-6">
+      <div className="min-h-screen bg-background text-foreground">
         <PageSEO title="Article not found | Kallazhagar Technologies" description="The requested article is not published." path="/blog" type="article" />
         <Nav />
-        <p className="text-slate-400">Article not found.</p>
-        <Link to="/blog" className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-[0_0_20px_rgba(98,91,255,0.35)]">
-          Back to Blog
-        </Link>
+        <section className="py-24 px-6">
+          <div className="max-w-7xl mx-auto text-center">
+            <p className="text-slate-600">Article not found.</p>
+            <Link to="/blog" className="btn-secondary px-8 py-3">Back to Blog</Link>
+          </div>
+        </section>
       </div>
     );
   }
@@ -91,7 +98,7 @@ export default function BlogDetail() {
   const shareText = encodeURIComponent(post.title);
 
   return (
-    <div className="min-h-screen bg-navy text-white selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-background text-foreground selection:bg-accent/20">
       <PageSEO
         title={post.title}
         description={post.excerpt}
@@ -119,64 +126,40 @@ export default function BlogDetail() {
               <img src={post.image} alt={post.title} className="w-full h-64 object-cover rounded-2xl" />
             </div>
           )}
-          <span className="text-[10px] font-mono font-semibold text-indigo-400 uppercase tracking-wider mb-3 block">{post.category}</span>
-          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight mb-6 text-white leading-tight">{post.title}</h1>
-          <div className="flex items-center gap-4 text-[10px] font-mono text-slate-500 mb-8">
+          <span className="text-[11px] font-mono font-semibold text-accent uppercase tracking-widest mb-3 block">{post.category}</span>
+          <h1 className="font-display font-bold text-4xl md:text-5xl text-foreground tracking-tight mb-6 leading-tight">{post.title}</h1>
+          <div className="flex items-center gap-4 text-[11px] font-mono text-slate-400 mb-8">
             <span>{post.date} · {post.readTime}</span>
           </div>
-          <div className="text-slate-300 leading-relaxed mb-8 max-w-xl">{post.excerpt}</div>
-          <div className="text-slate-300 leading-relaxed max-w-xl">{post.body}</div>
+          <div className="text-slate-600 leading-relaxed mb-8 max-w-xl">{post.excerpt}</div>
+          <div className="text-slate-600 leading-relaxed max-w-xl prose prose-invert prose-slate">{post.body}</div>
 
-          {/* Social sharing */}
-          <div className="mt-12 pt-8 border-t border-white/10 mb-12">
+          <div className="mt-12 pt-8 border-t border-border mb-12">
             <h3 className="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Share this article</h3>
             <div className="flex gap-3">
-              <a
-                href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
-                aria-label="Share on Twitter"
-              >
-                <Twitter className="w-5 h-5"/>
+              <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-white hover:border-accent transition" aria-label="Share on Twitter">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4a10.5 10.5 0 00-5.35 20.88c8.1 0 12.53-6.7 12.87-12.57A4.93 4.93 0 009 16.43a4.58 4.58 0 01-1.43.19c-1.1 0-2.1-.34-2.91-.91"/></svg>
               </a>
-              <a
-                href={`https://www.linkedin.com/sharing/share-offsite?url=${shareUrl}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
-                aria-label="Share on LinkedIn"
-              >
-                <Linkedin className="w-5 h-5"/>
+              <a href={`https://www.linkedin.com/sharing/share-offsite?url=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-white hover:border-accent transition" aria-label="Share on LinkedIn">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
               </a>
-              <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
-                aria-label="Share on Facebook"
-              >
-                <Facebook className="w-5 h-5"/>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-white hover:border-accent transition" aria-label="Share on Facebook">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
               </a>
-              <a
-                href={`mailto:?subject=${shareText}&body=${shareUrl}`}
-                className="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-indigo-400 hover:bg-indigo-500/20 hover:text-cyan-400 transition"
-                aria-label="Share via email"
-              >
-                <Mail className="w-5 h-5"/>
+              <a href={`mailto:?subject=${shareText}&body=${shareUrl}`} className="w-10 h-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-white hover:border-accent transition" aria-label="Share via email">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 8l-2.31 3.09A2 2 0 0118.48 11H17v-3h2zM4 8H2v11c0 1.1.9 2 2 2h12v-6H4z"/></svg>
               </a>
             </div>
           </div>
 
-          {/* Related articles */}
           {related.length > 0 && (
-            <div className="mt-12 pt-8 border-t border-white/10 mb-12">
-              <h3 className="text-lg font-bold text-white mb-6">Related articles</h3>
+            <div className="mt-12 pt-8 border-t border-border mb-12">
+              <h3 className="font-semibold text-lg text-foreground mb-6">Related articles</h3>
               <div className="grid sm:grid-cols-3 gap-6">
                 {related.map((a) => (
-                  <div key={a.slug} className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:border-indigo-500/40 transition">
-                    <h4 className="text-base font-bold text-white mb-2">{a.title}</h4>
-                    <Link to={`/blog/${a.slug}`} className="text-sm font-semibold text-indigo-400 hover:text-cyan-400 transition inline-flex items-center gap-1">
+                  <div key={a.slug} className="p-6 rounded-xl border border-border bg-card hover:border-accent/50 transition-colors">
+                    <h4 className="font-semibold text-base text-foreground mb-2">{a.title}</h4>
+                    <Link to={`/blog/${a.slug}`} className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:text-indigo-600 transition">
                       Read article<ArrowRight className="w-3 h-3"/>
                     </Link>
                   </div>
@@ -185,13 +168,13 @@ export default function BlogDetail() {
             </div>
           )}
 
-          <div className="mt-12 pt-8 border-t border-white/10">
-            <Link to="/blog" className="text-indigo-400 font-semibold hover:text-cyan-400 transition inline-flex items-center gap-1">
-              Back to Blog
-            </Link>
+          <div className="mt-12 pt-8 border-t border-border">
+            <Link to="/blog" className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:text-indigo-600 transition">Back to Blog</Link>
           </div>
         </article>
       </section>
+
+      <Footer />
     </div>
   );
 }

@@ -157,42 +157,31 @@ export default function BlogEdit() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <nav className="bg-navy text-white">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/admin/blog" className="font-display font-bold text-xl">Kallazhagar — Admin</Link>
-          <div className="flex items-center gap-4 text-sm">
-            <Link to="/admin" className="text-indigo-200 hover:text-white">Dashboard</Link>
-            <Link to="/admin/blog" className="text-indigo-200 hover:text-white">Blog</Link>
+    <section className="py-12 px-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-navy mb-2">
+              {isNew ? 'Create New Article' : 'Edit Article'}
+            </h1>
+            <p className="text-slate-600">
+              {isNew
+                ? 'Write and publish a new blog article'
+                : 'Update article content and publishing status'}
+            </p>
           </div>
+          <Link to="/admin/blog" className="btn-secondary">
+            ← Back to Blog
+          </Link>
         </div>
-      </nav>
 
-      <section className="py-12 px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-display font-bold text-navy mb-2">
-                {isNew ? 'Create New Article' : 'Edit Article'}
-              </h1>
-              <p className="text-slate-600">
-                {isNew
-                  ? 'Write and publish a new blog article'
-                  : 'Update article content and publishing status'}
-              </p>
-            </div>
-            <Link to="/admin/blog" className="btn-secondary">
-              ← Back to Blog
-            </Link>
+        {error && (
+          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
+            {error}
           </div>
+        )}
 
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-8 bg-white p-8 rounded-2xl border border-slate-200">
+        <form onSubmit={handleSubmit} className="space-y-8 bg-white p-8 rounded-2xl border border-slate-200">
             {/* Basic Info */}
             <fieldset>
               <legend className="text-lg font-semibold text-navy mb-6">Basic Information</legend>
@@ -383,6 +372,5 @@ export default function BlogEdit() {
           </form>
         </div>
       </section>
-    </div>
   );
 }

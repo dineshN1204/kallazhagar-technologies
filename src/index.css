@@ -1,4 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/Geist-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/Geist-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: block;
+}
 
 @tailwind base;
 @tailwind components;
@@ -6,9 +25,57 @@
 
 @layer base {
   :root {
-    --font-display: 'Cormorant', serif;
-    --font-sans: 'Montserrat', sans-serif;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-sans: 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+
+    /* Pip Login tokens */
+    --stage: 1080px;
+    --stage-glow: radial-gradient(ellipse at 50% 40%, #efeee9 0%, #e3e1db 70%, #dad7d0 100%);
+    --scene-zoom: translateY(-20px) scale(1.18);
+    --mono: "Geist Mono", monospace;
+    --ink: #151515;
+    --muted: #8a877f;
+    --placeholder: #9a978f;
+    --white: #fff;
+    --error: #d93f44;
+    --card: #fbfaf8;
+    --card-rim: rgba(0, 0, 0, 0.06);
+    --card-radius: 32px;
+    --card-pad: 44px;
+    --cap-size: 12px;
+    --cap-tracking: 1px;
+    --title-size: 40px;
+    --title-weight: 600;
+    --title-tracking: -1.2px;
+    --field-h: 56px;
+    --field-fill: #f1efeb;
+    --field-rim: rgba(0, 0, 0, 0.08);
+    --field-size: 17px;
+    --label-w: 96px;
+    --label-size: 14px;
+    --dots-size: 20px;
+    --dots-tracking: 4px;
+    --caret-w: 2px;
+    --caret-h: 22px;
+    --button: #151515;
+    --pip-green: #8ff0c2;
+    --led-dark: #0a0a0b;
+  }
+
+  /* Pip login card tokens: larger type in scene px so the card stays readable when the
+     stage is scaled to phone width (the engine's fit() zooms to the content box there) */
+  @media (max-width: 640px) {
+    :root {
+      --card-pad: 30px;
+      --cap-size: 16px;
+      --title-size: 46px;
+      --field-h: 66px;
+      --field-size: 26px;
+      --label-size: 20px;
+      --dots-size: 26px;
+      --caret-h: 30px;
+    }
   }
 
   * {
@@ -19,11 +86,15 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* the Pip stage is a 1080px box scaled by transform; clip (not hidden) kills the
+       leftover horizontal scroll on phones without breaking sticky navs */
+    overflow-x: clip;
   }
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: clip;
   }
 
   /* Custom scrollbar */
@@ -123,10 +194,16 @@
   }
 
   /* Cards */
+  .card {
+    @apply bg-white text-card-foreground rounded-xl border border-slate-300 shadow-elevation-2
+           transition-all duration-300 ease-out
+           hover:border-indigo-300 hover:shadow-elevation-4 hover:-translate-y-1;
+  }
+
   .card-elevated {
-    @apply bg-card text-card-foreground rounded-2xl border border-border shadow-elevation-2
+    @apply bg-white text-card-foreground rounded-2xl border border-slate-300 shadow-elevation-3
            transition-all duration-500 ease-out-expo
-           hover:shadow-elevation-4 hover:-translate-y-1;
+           hover:border-indigo-300 hover:shadow-elevation-5 hover:-translate-y-1;
   }
 
   .card-glass {

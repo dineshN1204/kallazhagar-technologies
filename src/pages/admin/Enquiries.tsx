@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/client';
 
 type Enquiry = {
   id: string;
@@ -27,12 +27,9 @@ const STATUSES = [
 ];
 
 async function getToken(): Promise<string> {
-  const sb = createClient(
-    import.meta.env.VITE_SUPABASE_URL!,
-    import.meta.env.VITE_SUPABASE_KEY!
-  );
-  const { data: { session } } = await sb.auth.getSession();
-  return session?.access_token ?? '';
+  const sb = createClient();
+  const { data } = await sb.auth.getSession();
+  return data.session?.access_token ?? '';
 }
 
 async function apiRequest(path: string, opts: RequestInit = {}) {

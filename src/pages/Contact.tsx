@@ -2,13 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import PageSEO from '@/components/seo/PageSEO';
 import { canonicalUrl } from '@/lib/seo';
 import { Nav } from '@/components/layout/nav';
+import { Footer } from '@/components/layout/footer';
 import { Mail, Phone } from 'lucide-react';
 
 const inputStyle =
-  'w-full px-4 py-3 text-sm font-sans text-white bg-white/5 border border-white/10 rounded-xl placeholder-slate-500 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all';
+  'w-full px-4 py-3.5 text-sm font-sans text-foreground bg-card border border-border rounded-xl placeholder-slate-500 focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors disabled:bg-muted disabled:cursor-not-allowed';
 
 const labelStyle = (required: boolean) =>
-  `block text-[10px] font-mono font-medium text-slate-400 mb-2 ${required ? 'text-indigo-400' : 'text-slate-500'}`;
+  `block text-[11px] font-mono font-medium text-muted-foreground mb-2 ${required ? 'text-accent' : 'text-slate-400'}`;
 
 export default function Contact() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -52,7 +53,7 @@ export default function Contact() {
   const whatsapp = contact.whatsapp || '6383713932';
 
   const buttonStyle =
-    'inline-flex items-center justify-center gap-2 px-8 py-3 text-sm font-sans font-semibold text-white bg-indigo-600 border border-transparent rounded-xl hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071426] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(98,91,255,0.35)]';
+    'inline-flex items-center justify-center gap-2 px-8 py-3 text-sm font-semibold text-on-accent bg-accent rounded-xl hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:shadow-none shadow-glow-indigo';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +99,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-navy text-white selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-background text-foreground selection:bg-accent/20">
       <PageSEO
         title="Contact Kallazhagar Technologies"
         description="Send us your project details and we will reply with next steps."
@@ -116,32 +117,32 @@ export default function Contact() {
           <div className="lg:col-span-7">
             <header className="mb-14">
               <div className="flex items-center gap-2 mb-6">
-                <span className="w-px h-3 bg-indigo-500"/>
-                <span className="text-[10px] font-mono font-semibold text-indigo-400 tracking-wider">Contact</span>
-                <span className="text-[10px] font-mono font-semibold text-white/60 tracking-tighter">·</span>
-                <span className="text-[10px] font-mono font-semibold text-cyan-400 tracking-wider">Get in touch</span>
+                <span className="w-px h-3 bg-accent"/>
+                <span className="text-[11px] font-mono font-semibold text-accent tracking-wider">Contact</span>
+                <span className="text-[11px] font-mono font-semibold text-slate-400 tracking-tighter">·</span>
+                <span className="text-[11px] font-mono font-semibold text-cyan-400 tracking-wider">Get in touch</span>
               </div>
-              <div className="w-24 h-0.5 bg-indigo-500/40 mb-8"/>
-              <h1 className="text-5xl md:text-6xl font-display font-bold tracking-tight leading-tight text-white mb-6">
+              <div className="w-24 h-0.5 bg-accent/40 mb-8"/>
+              <h1 className="font-display font-bold text-5xl md:text-6xl text-foreground tracking-tight leading-tight mb-6">
                 Send us your project details.
               </h1>
-              <p className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-xl mb-8">
+              <p className="text-slate-600 text-lg md:text-xl leading-relaxed max-w-xl mb-8">
                 We will reply with next steps through your preferred contact method.
               </p>
-              <p className="text-[10px] font-mono text-slate-500 tracking-wider">
+              <p className="text-[11px] font-mono text-slate-400 tracking-wider">
                 Your enquiry is stored securely and used only to follow up on your project.
               </p>
             </header>
 
             {status === 'success' ? (
-              <section className="p-10 rounded-2xl border border-white/10 bg-white/5">
+              <section className="p-10 rounded-xl border border-border bg-card">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-accent/10 text-accent flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                   </div>
-                  <h2 className="font-display font-bold text-2xl md:text-3xl tracking-tight text-white">Thank you.</h2>
+                  <h2 className="font-display font-bold text-2xl md:text-3xl text-foreground tracking-tight">Thank you.</h2>
                 </div>
-                <p className="text-slate-300 mb-8 max-w-lg">
+                <p className="text-slate-600 mb-8 max-w-lg">
                   Your project enquiry has been submitted. We will follow up through your preferred contact method.
                 </p>
                 <button type="button" onClick={resetForm} className={buttonStyle}>
@@ -153,7 +154,7 @@ export default function Contact() {
                 <div className="grid gap-8 md:grid-cols-2">
                   <div>
                     <label htmlFor="name" className={labelStyle(true)}>
-                      Full Name <span className="text-slate-600 font-normal">(required)</span>
+                      Full Name <span className="text-slate-500 font-normal">(required)</span>
                     </label>
                     <input
                       id="name"
@@ -165,14 +166,12 @@ export default function Contact() {
                       className={inputStyle}
                     />
                     {fieldErrors.name && (
-                      <p id="name-error" className="text-[10px] font-mono text-indigo-400 mt-2" role="alert">
-                        {fieldErrors.name}
-                      </p>
+                      <p id="name-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.name}</p>
                     )}
                   </div>
                   <div>
                     <label htmlFor="email" className={labelStyle(true)}>
-                      Email Address <span className="text-slate-600 font-normal">(required)</span>
+                      Email Address <span className="text-slate-500 font-normal">(required)</span>
                     </label>
                     <input
                       id="email"
@@ -184,16 +183,14 @@ export default function Contact() {
                       className={inputStyle}
                     />
                     {fieldErrors.email && (
-                      <p id="email-error" className="text-[10px] font-mono text-indigo-400 mt-2" role="alert">
-                        {fieldErrors.email}
-                      </p>
+                      <p id="email-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.email}</p>
                     )}
                   </div>
                 </div>
 
                 <div>
                   <label htmlFor="company" className={labelStyle(false)}>
-                    Company Name <span className="text-slate-600 font-normal">(optional)</span>
+                    Company Name <span className="text-slate-500 font-normal">(optional)</span>
                   </label>
                   <input
                     id="company"
@@ -207,7 +204,7 @@ export default function Contact() {
                 <div className="grid gap-8 md:grid-cols-2">
                   <div>
                     <label htmlFor="phone" className={labelStyle(false)}>
-                      Phone Number <span className="text-slate-600 font-normal">(optional)</span>
+                      Phone Number <span className="text-slate-500 font-normal">(optional)</span>
                     </label>
                     <input
                       id="phone"
@@ -220,7 +217,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <label htmlFor="service" className={labelStyle(true)}>
-                      Service Required <span className="text-slate-600 font-normal">(required)</span>
+                      Service Required <span className="text-slate-500 font-normal">(required)</span>
                     </label>
                     <select
                       id="service"
@@ -238,16 +235,14 @@ export default function Contact() {
                       <option>SEO & Digital Growth</option>
                     </select>
                     {fieldErrors.service && (
-                      <p id="service-error" className="text-[10px] font-mono text-indigo-400 mt-2" role="alert">
-                        {fieldErrors.service}
-                      </p>
+                      <p id="service-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.service}</p>
                     )}
                   </div>
                 </div>
 
                 <div>
                   <label htmlFor="contact_method" className={labelStyle(true)}>
-                    Preferred Contact Method <span className="text-slate-600 font-normal">(required)</span>
+                    Preferred Contact Method <span className="text-slate-500 font-normal">(required)</span>
                   </label>
                   <select
                     id="contact_method"
@@ -261,15 +256,13 @@ export default function Contact() {
                     <option>WhatsApp</option>
                   </select>
                   {fieldErrors.contact_method && (
-                    <p id="contact_method-error" className="text-[10px] font-mono text-indigo-400 mt-2" role="alert">
-                      {fieldErrors.contact_method}
-                    </p>
+                    <p id="contact_method-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.contact_method}</p>
                   )}
                 </div>
 
                 <div>
                   <label htmlFor="budget" className={labelStyle(false)}>
-                    Estimated Budget <span className="text-slate-600 font-normal">(optional)</span>
+                    Estimated Budget <span className="text-slate-500 font-normal">(optional)</span>
                   </label>
                   <input
                     id="budget"
@@ -282,7 +275,7 @@ export default function Contact() {
 
                 <div>
                   <label htmlFor="description" className={labelStyle(true)}>
-                    Project Description <span className="text-slate-600 font-normal">(required)</span>
+                    Project Description <span className="text-slate-500 font-normal">(required)</span>
                   </label>
                   <textarea
                     id="description"
@@ -293,16 +286,12 @@ export default function Contact() {
                     className={inputStyle}
                   />
                   {fieldErrors.description && (
-                    <p id="description-error" className="text-[10px] font-mono text-indigo-400 mt-2" role="alert">
-                      {fieldErrors.description}
-                    </p>
+                    <p id="description-error" className="text-[11px] font-mono text-accent mt-2" role="alert">{fieldErrors.description}</p>
                   )}
                 </div>
 
                 {error && (
-                  <p className="text-[10px] font-mono text-indigo-400" role="alert">
-                    {error}
-                  </p>
+                  <p className="text-[11px] font-mono text-accent" role="alert">{error}</p>
                 )}
 
                 <button type="submit" disabled={status === 'submitting'} className={buttonStyle}>
@@ -313,84 +302,53 @@ export default function Contact() {
           </div>
 
           <div className="lg:col-span-5 flex justify-center">
-            <section className="p-8 rounded-2xl border border-white/10 bg-white/5 shadow-[0_0_40px_rgba(98,91,255,0.12)]">
+            <section className="p-8 rounded-xl border border-border bg-card shadow-elevation-1">
               <div className="flex items-center gap-2 mb-8">
-                <span className="w-px h-3 bg-indigo-500"/>
-                <span className="text-[10px] font-mono font-semibold text-indigo-400 tracking-wider">Contact us directly</span>
+                <span className="w-px h-3 bg-accent"/>
+                <span className="text-[11px] font-mono font-semibold text-accent tracking-wider">Contact us directly</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-white mb-6">
+              <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground tracking-tight mb-6">
                 Prefer to talk?
               </h2>
-              <p className="text-slate-300 mb-8">Reach us by email, phone or WhatsApp.</p>
+              <p className="text-slate-600 mb-8">Reach us by email, phone or WhatsApp.</p>
               <div className="space-y-5">
-                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-white/10 bg-white/5 group hover:border-indigo-500/40 transition-all duration-300">
-                  <Mail className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-indigo-400 transition" />
+                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-border bg-background group hover:border-accent/50 transition-colors">
+                  <Mail className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-accent transition" />
                   <div>
-                    <p className="text-[10px] font-mono font-medium text-slate-500 tracking-wider">
-                      Email
-                    </p>
-                    <a href={`mailto:${email}`} className="text-sm font-medium text-indigo-400 hover:text-cyan-400 transition">
-                      {email}
-                    </a>
+                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider">Email</p>
+                    <a href={`mailto:${email}`} className="text-sm font-medium text-accent hover:text-indigo-600 transition">{email}</a>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-white/10 bg-white/5 group hover:border-indigo-500/40 transition-all duration-300">
-                  <Phone className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-indigo-400 transition" />
+                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-border bg-background group hover:border-accent/50 transition-colors">
+                  <Phone className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-accent transition" />
                   <div>
-                    <p className="text-[10px] font-mono font-medium text-slate-500 tracking-wider">
-                      Phone
-                    </p>
-                    <a href={`tel:${phone}`} className="text-sm font-medium text-indigo-400 hover:text-cyan-400 transition">
-                      {phone}
-                    </a>
+                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider">Phone</p>
+                    <a href={`tel:${phone}`} className="text-sm font-medium text-accent hover:text-indigo-600 transition">{phone}</a>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-white/10 bg-white/5 group hover:border-indigo-500/40 transition-all duration-300">
-                  <Phone className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-indigo-400 transition" />
+                <div className="flex items-center gap-4 px-6 py-4 rounded-xl border border-border bg-background group hover:border-accent/50 transition-colors">
+                  <Phone className="w-5 h-5 text-slate-400 shrink-0 group-hover:text-accent transition" />
                   <div>
-                    <p className="text-[10px] font-mono font-medium text-slate-500 tracking-wider">
-                      WhatsApp
-                    </p>
-                    <a
-                      href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-medium text-indigo-400 hover:text-cyan-400 transition"
-                    >
-                      {whatsapp}
-                    </a>
+                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider">WhatsApp</p>
+                    <a href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-accent hover:text-indigo-600 transition">{whatsapp}</a>
                   </div>
                 </div>
 
                 {Object.values(social).length > 0 && (
-                  <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap gap-4">
-                    <p className="text-[10px] font-mono font-medium text-slate-500 tracking-wider mb-3">
-                      Follow us
-                    </p>
+                  <div className="mt-8 pt-6 border-t border-border flex flex-wrap gap-4">
+                    <p className="text-[11px] font-mono font-medium text-slate-400 tracking-wider mb-3">Follow us</p>
                     {social.linkedin && (
-                      <a
-                        href={social.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-40 text-center px-4 py-3 text-xs font-mono text-indigo-400 rounded-xl border border-white/10 hover:border-indigo-500/50 hover:bg-white/5 hover:text-cyan-400 transition">
+                      <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="w-40 text-center px-4 py-3 text-[11px] font-mono text-slate-400 rounded-xl border border-border hover:border-accent/50 hover:bg-accent/5 hover:text-accent transition">
                         LinkedIn
                       </a>
                     )}
                     {social.instagram && (
-                      <a
-                        href={social.instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-40 text-center px-4 py-3 text-xs font-mono text-indigo-400 rounded-xl border border-white/10 hover:border-indigo-500/50 hover:bg-white/5 hover:text-cyan-400 transition">
+                      <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="w-40 text-center px-4 py-3 text-[11px] font-mono text-slate-400 rounded-xl border border-border hover:border-accent/50 hover:bg-accent/5 hover:text-accent transition">
                         Instagram
                       </a>
                     )}
                     {social.facebook && (
-                      <a
-                        href={social.facebook}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-40 text-center px-4 py-3 text-xs font-mono text-indigo-400 rounded-xl border border-white/10 hover:border-indigo-500/50 hover:bg-white/5 hover:text-cyan-400 transition">
+                      <a href={social.facebook} target="_blank" rel="noopener noreferrer" className="w-40 text-center px-4 py-3 text-[11px] font-mono text-slate-400 rounded-xl border border-border hover:border-accent/50 hover:bg-accent/5 hover:text-accent transition">
                         Facebook
                       </a>
                     )}
@@ -401,6 +359,8 @@ export default function Contact() {
           </div>
         </div>
       </main>
+
+      <Footer contact={contact} social={social} />
     </div>
   );
 }

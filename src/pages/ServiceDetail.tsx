@@ -4,6 +4,8 @@ import PageSEO from '@/components/seo/PageSEO';
 import { canonicalUrl, serviceSchema } from '@/lib/seo';
 import { getServiceBySlug } from '@/lib/data';
 import { ArrowRight } from 'lucide-react';
+import { Nav } from '@/components/layout/nav';
+import { Footer } from '@/components/layout/footer';
 
 export default function ServiceDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -50,19 +52,29 @@ export default function ServiceDetail() {
 
   if (service === null) {
     return (
-      <div className="min-h-screen bg-slate-50 p-6">
+      <div className="min-h-screen bg-background text-foreground">
         <PageSEO title="Service | Kallazhagar Technologies" description="Service detail." path="/services" type="service" />
-        <p className="text-slate-600">Loading service…</p>
+        <Nav />
+        <section className="py-24 px-6">
+          <div className="max-w-7xl mx-auto text-center">
+            <p className="text-slate-600">Loading service…</p>
+          </div>
+        </section>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-50 p-6">
+      <div className="min-h-screen bg-background text-foreground">
         <PageSEO title="Service not found | Kallazhagar Technologies" description="The requested service is not published." path="/services" type="service" />
-        <p className="text-slate-600">Service not found.</p>
-        <Link to="/services" className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg">Back to Services</Link>
+        <Nav />
+        <section className="py-24 px-6">
+          <div className="max-w-7xl mx-auto text-center">
+            <p className="text-slate-600">Service not found.</p>
+            <Link to="/services" className="btn-secondary px-8 py-3">Back to Services</Link>
+          </div>
+        </section>
       </div>
     );
   }
@@ -70,7 +82,7 @@ export default function ServiceDetail() {
   const serviceUrl = canonicalUrl(`/services/${slug}`);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background text-foreground">
       <PageSEO
         title={service.title}
         description={service.summary}
@@ -88,49 +100,44 @@ export default function ServiceDetail() {
           provider: 'Kallazhagar Technologies',
         })}
       />
-      <nav className="bg-navy px-6 py-4">
-        <ol className="max-w-7xl mx-auto flex gap-2 text-xs text-slate-400">
-          <li><Link to="/" className="text-indigo-400 hover:text-white transition">Home</Link></li>
-          <li><span>/</span></li>
-          <li><Link to="/services" className="text-indigo-400 hover:text-white transition">Services</Link></li>
-          <li><span>/</span></li>
-          <li><span className="text-white">{service.title}</span></li>
-        </ol>
-      </nav>
+      <Nav />
+
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-display font-bold text-navy mb-4">{service.title}</h1>
-          <p className="text-slate-600 text-lg mb-8 leading-relaxed">{service.summary}</p>
+          <nav className="mb-10">
+            <ol className="flex gap-2 text-xs font-mono text-slate-500 uppercase tracking-widest">
+              <li><Link to="/" className="hover:text-accent transition">Home</Link></li>
+              <li><span>/</span></li>
+              <li><Link to="/services" className="hover:text-accent transition">Services</Link></li>
+              <li><span>/</span></li>
+              <li><span className="text-foreground">{service.title}</span></li>
+            </ol>
+          </nav>
+          <h1 className="font-display font-bold text-4xl md:text-5xl text-foreground tracking-tight mb-6">{service.title}</h1>
+          <p className="text-slate-600 text-lg mb-10 leading-relaxed">{service.summary}</p>
 
-          {/* Service introduction — our solution */}
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
-            <div>
-              <h3 className="text-lg font-bold text-navy mb-3">Our solution</h3>
+          <div className="grid md:grid-cols-2 gap-10 mb-12">
+            <div className="p-8 rounded-xl border border-slate-300 bg-white shadow-sm">
+              <h3 className="font-semibold text-lg text-foreground mb-3">Our solution</h3>
               <p className="text-slate-600 leading-relaxed">{service.solution}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="text-lg font-bold text-navy mb-3">Scope of work</h3>
-              <p className="text-slate-600 leading-relaxed">
-                {service.scope_of_work ?? 'Defined during discovery based on your requirements and timeline.'}
-              </p>
+            <div className="p-8 rounded-xl border border-slate-300 bg-white shadow-sm">
+              <h3 className="font-semibold text-lg text-foreground mb-3">Scope of work</h3>
+              <p className="text-slate-600 leading-relaxed">{service.scope_of_work ?? 'Defined during discovery based on your requirements and timeline.'}</p>
             </div>
           </div>
 
-          {/* Business challenges */}
-          <div className="mb-12">
-            <h3 className="text-lg font-bold text-navy mb-4">Business challenges we address</h3>
-            {service.challenges && service.challenges.length > 0 ? (
+          {service.challenges && service.challenges.length > 0 && (
+            <div className="mb-12">
+              <h3 className="font-semibold text-lg text-foreground mb-4">Business challenges we address</h3>
               <ul className="text-slate-600 space-y-2 list-disc pl-5">
                 {service.challenges.map((c, i) => <li key={i}>{c}</li>)}
               </ul>
-            ) : (
-              <p className="text-slate-500 text-sm">Identified during discovery based on your operation.</p>
-            )}
-          </div>
+            </div>
+          )}
 
-          {/* Main features */}
           <div className="mb-12">
-            <h3 className="text-lg font-bold text-navy mb-4">Main features</h3>
+            <h3 className="font-semibold text-lg text-foreground mb-4">Main features</h3>
             <ul className="text-slate-600 space-y-2 list-disc pl-5">
               {[
                 'Responsive design across all devices',
@@ -142,46 +149,34 @@ export default function ServiceDetail() {
             </ul>
           </div>
 
-          {/* Technology approach */}
           <div className="mb-12">
-            <h3 className="text-lg font-bold text-navy mb-4">Technology approach</h3>
-            <p className="text-slate-600">
-              React, TypeScript and PostgreSQL. Built for your stack, deployed with CI-backed delivery.
-            </p>
+            <h3 className="font-semibold text-lg text-foreground mb-4">Technology approach</h3>
+            <p className="text-slate-600 leading-relaxed">React, TypeScript and PostgreSQL. Built for your stack, deployed with CI-backed delivery.</p>
           </div>
 
-          {/* Development process */}
           <div className="mb-12">
-            <h3 className="text-lg font-bold text-navy mb-4">Development process</h3>
-            {service.development_process && service.development_process.length > 0 ? (
-              <ul className="text-slate-600 space-y-2 list-disc pl-5">
-                {service.development_process.map((p, i) => <li key={i}>{p}</li>)}
-              </ul>
-            ) : (
-              <ul className="text-slate-600 space-y-2 list-disc pl-5">
-                {['Discover', 'Strategize', 'Design', 'Develop', 'Launch', 'Evolve'].map((p, i) => <li key={i}>{p}</li>)}
-              </ul>
-            )}
+            <h3 className="font-semibold text-lg text-foreground mb-4">Development process</h3>
+            <ul className="text-slate-600 space-y-2 list-disc pl-5">
+              {(service.development_process && service.development_process.length > 0 ? service.development_process : ['Discover', 'Strategize', 'Design', 'Develop', 'Launch', 'Evolve']).map((p, i) => <li key={i}>{p}</li>)}
+            </ul>
           </div>
 
-          {/* Relevant projects */}
           {service.relevant_projects && service.relevant_projects.length > 0 && (
             <div className="mb-12">
-              <h3 className="text-lg font-bold text-navy mb-4">Relevant projects</h3>
+              <h3 className="font-semibold text-lg text-foreground mb-4">Relevant projects</h3>
               <ul className="text-slate-600 space-y-2 list-disc pl-5">
                 {service.relevant_projects.map((p, i) => <li key={i}>{p}</li>)}
               </ul>
             </div>
           )}
 
-          {/* FAQs */}
           {service.faqs && service.faqs.length > 0 && (
             <div className="mb-12">
-              <h3 className="text-lg font-bold text-navy mb-4">Frequently asked questions</h3>
-              <div className="space-y-3">
+              <h3 className="font-semibold text-lg text-foreground mb-4">Frequently asked questions</h3>
+              <div className="space-y-2">
                 {service.faqs.map((faq, i) => (
-                  <div key={i} className="border border-slate-200 rounded-xl p-4">
-                    <p className="text-sm font-semibold text-navy">{faq.q}</p>
+                  <div key={i} className="p-5 rounded-xl border border-slate-300 bg-white shadow-sm">
+                    <p className="font-semibold text-sm text-foreground">{faq.q}</p>
                     <p className="text-sm text-slate-600 mt-1">{faq.a}</p>
                   </div>
                 ))}
@@ -190,12 +185,14 @@ export default function ServiceDetail() {
           )}
 
           <div className="text-center mt-12">
-            <Link to="/contact" className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl font-semibold transition flex items-center gap-2 inline-flex">
+            <Link to="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-semibold bg-accent text-on-accent hover:bg-indigo-600 transition shadow-glow-indigo">
               Start a Project <ArrowRight className="w-4 h-4 ml-1"/>
             </Link>
           </div>
         </div>
       </section>
+
+      <Footer />
     </div>
   );
 }
